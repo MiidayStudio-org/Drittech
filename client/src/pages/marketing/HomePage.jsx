@@ -1,95 +1,59 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
+  CheckCircle2,
+  User,
+  Mail,
+  ChevronRight,
+  Activity,
+  Monitor,
+  Layers,
+  FlaskConical,
   Calendar,
   QrCode,
   Smartphone,
   Stethoscope,
-  FlaskConical,
   FileCheck2,
-  ShieldCheck,
-  Clock,
-  ArrowRight,
-  CheckCircle2,
-  User,
-  Mail,
-  ClipboardCheck,
-  Building2,
-  Activity,
 } from 'lucide-react';
 import { MarketingHeader } from '../../components/layout/MarketingHeader';
 import { MarketingFooter } from '../../components/layout/MarketingFooter';
 import './Marketing.scss';
 
 export const HomePage = () => {
+  const [queueSyncActive, setQueueSyncActive] = useState(true);
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [subscriberName, setSubscriberName] = useState('');
   const [subscriberEmail, setSubscriberEmail] = useState('');
-
-  const triageRows = [
-    {
-      token: '#T-08',
-      initials: 'S.M.',
-      doctorRoom: 'Dr. Sarah Jenkins • Room 102',
-      statusType: 'amber',
-      statusLabel: 'Waiting / Vitals',
-      wait: '04 min',
-    },
-    {
-      token: '#T-09',
-      initials: 'J.W.',
-      doctorRoom: 'Dr. Marcus Vance • Room 205',
-      statusType: 'blue',
-      statusLabel: 'Lab Ordered',
-      wait: '12 min',
-    },
-    {
-      token: '#T-10',
-      initials: 'R.H.',
-      doctorRoom: 'Dr. Sarah Jenkins • Room 102',
-      statusType: 'green',
-      statusLabel: 'Report Ready',
-      wait: '00 min',
-    },
-    {
-      token: '#T-11',
-      initials: 'E.L.',
-      doctorRoom: 'Dr. Elena Rostova • Room 108',
-      statusType: 'amber',
-      statusLabel: 'Waiting / Vitals',
-      wait: '16 min',
-    },
-  ];
 
   const workflowSteps = [
     {
       num: '01',
       title: 'Dynamic Booking',
-      desc: 'Patients book verified slots driven by physician shifts, breaks, and clinic holidays.',
+      desc: 'Patients book real-time slots respecting doctor shifts, breaks, and clinic holidays.',
       icon: Calendar,
     },
     {
       num: '02',
       title: 'QR Check-In',
-      desc: 'Front desk scans arrival passes to dispatch date-scoped OPD tokens without collisions.',
+      desc: 'Reception scans QR or checks in walk-ins to issue atomic department tokens.',
       icon: QrCode,
     },
     {
       num: '03',
       title: 'Live Tracking',
-      desc: 'Waiting-room TVs and mobile trackers keep patients updated with real-time ETAs.',
+      desc: 'TV displays chime and mobile trackers notify patients 15 minutes before their turn.',
       icon: Smartphone,
     },
     {
       num: '04',
       title: 'Consultation',
-      desc: 'Doctors review medical history, autosave clinical notes, and order lab panels.',
+      desc: 'Doctors review history, autosave clinical notes, and order lab diagnostics.',
       icon: Stethoscope,
     },
     {
       num: '05',
       title: 'Digital Reports',
-      desc: 'Labs publish encrypted PDFs with plain-language summaries directly to the portal.',
+      desc: 'Lab publishes encrypted PDFs with plain-language summaries to the patient portal.',
       icon: FileCheck2,
     },
   ];
@@ -105,264 +69,189 @@ export const HomePage = () => {
     <div className="marketing-page">
       <MarketingHeader />
 
-      {/* 1. STATIC & AUTHORITATIVE HERO */}
+      {/* HERO SECTION: Static Clinical Alabaster with static status pills */}
       <section className="clinical-hero">
-        <div className="clinical-hero__container">
-          <div className="clinical-eyebrow">
-            <ShieldCheck size={14} strokeWidth={1.5} />
-            <span>HIPAA-Ready • End-to-End Encrypted</span>
-          </div>
+        {/* Static Clinical Status Pills */}
+        <div className="hero-status-pill hero-status-pill--tl">
+          <span className="status-dot status-dot--teal" />
+          <span>Queue</span>
+        </div>
 
+        <div className="hero-status-pill hero-status-pill--tr">
+          <span className="status-dot status-dot--amber" />
+          <span>Walk-in</span>
+        </div>
+
+        <div className="hero-status-pill hero-status-pill--bl">
+          <span className="status-dot status-dot--emerald" />
+          <span>Completed</span>
+        </div>
+
+        <div className="hero-status-pill hero-status-pill--br">
+          <span className="status-dot status-dot--blue" />
+          <span>Lab Test</span>
+        </div>
+
+        <div className="clinical-hero__container">
           <h1 className="clinical-hero__title">
-            Precision patient flow from check-in to lab report.
+            Coordinate patient flow
+            <br />
+            ridiculously fast.
           </h1>
 
           <p className="clinical-hero__subtitle">
-            Real-time OPD token queues, structured appointment routing, and instant
-            diagnostic report delivery in one unified clinical workspace.
+            Real-time outpatient queues, dynamic appointment booking, and instant
+            diagnostic lab reports in one unified clinical platform.
           </p>
 
           <div className="clinical-hero__actions">
             <Link to="/register" className="clinical-btn-primary">
-              <span>Get Started</span>
-              <ArrowRight size={16} strokeWidth={1.5} />
+              <span>Get started</span>
+              <ChevronRight size={16} strokeWidth={1.75} />
             </Link>
-            <Link to="/how-it-works" className="clinical-btn-secondary">
-              <span>Explore Clinical Workflow</span>
-            </Link>
-          </div>
-
-          {/* Static Clinic Triage & OPD Queue Preview Card */}
-          <div className="triage-preview">
-            <div className="triage-preview__header">
-              <div className="triage-preview__title-group">
-                <span className="status-dot-static" />
-                <div>
-                  <strong>Clinic Triage &amp; OPD Queue</strong>
-                  <span className="triage-preview__meta">
-                    OUTPATIENT DESK • 10:42 AM UTC
-                  </span>
-                </div>
-              </div>
-              <div className="triage-preview__stats">
-                <span className="mono-chip">TOKENS: 14</span>
-                <span className="mono-chip mono-chip--teal">AVG WAIT: 11M</span>
-              </div>
-            </div>
-
-            <div className="triage-preview__table-wrap">
-              <table className="triage-table">
-                <thead>
-                  <tr>
-                    <th>Token ID</th>
-                    <th>Patient</th>
-                    <th>Assigned Doctor / Room</th>
-                    <th>Status</th>
-                    <th>Wait Time</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {triageRows.map((row) => (
-                    <tr key={row.token}>
-                      <td>
-                        <span className="token-badge">{row.token}</span>
-                      </td>
-                      <td>
-                        <span className="patient-initials">{row.initials}</span>
-                      </td>
-                      <td>{row.doctorRoom}</td>
-                      <td>
-                        <span className={`status-pill status-pill--${row.statusType}`}>
-                          {row.statusLabel}
-                        </span>
-                      </td>
-                      <td>
-                        <span className="mono-time">{row.wait}</span>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
           </div>
         </div>
       </section>
 
-      {/* 2. TRUSTED CLINICS STRIP */}
+      {/* TRUSTED BY BAR */}
       <section className="clinical-trusted">
         <div className="clinical-trusted__container">
-          <p className="clinical-trusted__label">
-            TRUSTED BY OUTPATIENT POLYCLINICS &amp; DIAGNOSTIC LABS
-          </p>
+          <p className="clinical-trusted__label">Trusted by clinics &amp; labs at</p>
           <div className="clinical-trusted__logos">
-            <span className="clinical-trusted__item">
-              <Building2 size={16} strokeWidth={1.5} /> PrimeCare Polyclinic
+            <span className="clinical-trusted__logo">primecare:</span>
+            <span className="clinical-trusted__logo clinical-trusted__logo--badge">
+              <span className="badge-box">M</span> MetroHealth
             </span>
-            <span className="clinical-trusted__item">
-              <Activity size={16} strokeWidth={1.5} /> MetroHealth OPD
+            <span className="clinical-trusted__logo">apexlabs</span>
+            <span className="clinical-trusted__logo">
+              <Layers size={15} strokeWidth={1.5} /> northside
             </span>
-            <span className="clinical-trusted__item">
-              <FlaskConical size={16} strokeWidth={1.5} /> Apex Pathology Labs
-            </span>
-            <span className="clinical-trusted__item">
-              <ClipboardCheck size={16} strokeWidth={1.5} /> Northside Diagnostics
+            <span className="clinical-trusted__logo clinical-trusted__logo--muted">
+              CareGrid™
             </span>
           </div>
         </div>
       </section>
 
-      {/* 3. BENTO GRID: BUILT FOR DAILY CLINICAL OPERATIONS */}
+      {/* BUILDING BLOCKS BENTO SECTION */}
       <section className="clinical-bento">
         <div className="clinical-bento__container">
-          <div className="clinical-section-header">
-            <span className="clinical-pill">CLINICAL OPERATIONS</span>
-            <h2>Built for daily clinical operations</h2>
-            <p>
-              Structured workflows that eliminate front-desk bottlenecks and keep
-              physicians, lab technicians, and patients aligned.
-            </p>
+          <div className="clinical-bento__header">
+            <h2 className="clinical-bento__title">
+              Add powerful clinical flow building blocks
+              <br />
+              to your practice.
+            </h2>
+            <span className="clinical-bento__pill">REALTIME PATIENT FLOW</span>
           </div>
 
           <div className="clinical-bento__grid">
-            {/* Card 1: Live Queue Sync */}
+            {/* Card 1: Live queue sync */}
             <div className="clinical-card">
-              <div className="clinical-card__visual">
-                <div className="static-segmented" aria-label="Queue mode display">
-                  <span className="static-segmented__item static-segmented__item--active">
-                    Walk-In OPD
-                  </span>
-                  <span className="static-segmented__divider">|</span>
-                  <span className="static-segmented__item">
-                    Scheduled Slots
-                  </span>
+              <div className="clinical-card__visual clinical-card__visual--coedit">
+                <button
+                  type="button"
+                  className={`clinical-toggle ${queueSyncActive ? 'clinical-toggle--on' : ''}`}
+                  onClick={() => setQueueSyncActive(!queueSyncActive)}
+                  aria-label="Toggle live queue synchronization"
+                >
+                  <span className="clinical-toggle__knob" />
+                </button>
+
+                <div className="clinical-mini-pill clinical-mini-pill--left">
+                  <span className="status-dot status-dot--amber" />
+                  <span>On Break</span>
                 </div>
 
-                <div className="mini-token-list">
-                  <div className="mini-token-row">
-                    <span className="token-badge">#T-08</span>
-                    <div className="mini-token-row__info">
-                      <strong>S.M. — General OPD</strong>
-                      <span>Room 102 • Dr. Sarah Jenkins</span>
-                    </div>
-                    <span className="mono-time">04 min</span>
-                    <span className="status-pill status-pill--amber">Waiting / Vitals</span>
-                  </div>
+                <div className="clinical-mini-pill clinical-mini-pill--right">
+                  <span className="status-dot status-dot--teal" />
+                  <span>Queue</span>
+                </div>
+              </div>
 
-                  <div className="mini-token-row">
-                    <span className="token-badge">#T-09</span>
-                    <div className="mini-token-row__info">
-                      <strong>J.W. — Cardiology</strong>
-                      <span>Room 205 • Dr. Marcus Vance</span>
-                    </div>
-                    <span className="mono-time">12 min</span>
-                    <span className="status-pill status-pill--blue">Lab Ordered</span>
+              <div className="clinical-card__body">
+                <h3>Live queue sync</h3>
+                <p>
+                  Enable seamless real-time queue coordination across reception,
+                  doctors, and waiting rooms with atomic token state.
+                </p>
+              </div>
+            </div>
+
+            {/* Card 2: Live tracker mode */}
+            <div className="clinical-card">
+              <div className="clinical-card__visual clinical-card__visual--tracker">
+                <div className="tracker-mint-frame">
+                  <div className="tracker-avatar-ring">
+                    <img
+                      src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=180&h=180&q=80"
+                      alt="Attending Physician"
+                    />
                   </div>
                 </div>
               </div>
 
               <div className="clinical-card__body">
-                <h3>Live Queue Sync</h3>
+                <h3>Live tracker mode</h3>
                 <p>
-                  Coordinate walk-in OPD triage and scheduled appointments with
-                  date-scoped token sequencing and deterministic wait calculation.
+                  Patients follow their live queue position from anywhere and
+                  receive 15-minute turn approaching alerts on their phone.
                 </p>
               </div>
             </div>
 
-            {/* Card 2: Live Tracker Mode */}
-            <div className="clinical-card">
-              <div className="clinical-card__visual">
-                <div className="patient-journey-card">
-                  <div className="patient-journey-card__top">
-                    <div>
-                      <span className="mono-label">TOKEN #T-08</span>
-                      <strong>Patient Journey Status</strong>
-                    </div>
-                    <span className="eta-badge">
-                      <Clock size={12} strokeWidth={1.5} /> ETA 08 min
-                    </span>
-                  </div>
-
-                  <div className="clinical-stepper">
-                    <div className="stepper-item stepper-item--done">
-                      <span className="stepper-node" />
-                      <span>Checked In</span>
-                    </div>
-                    <div className="stepper-line stepper-line--done" />
-                    <div className="stepper-item stepper-item--active">
-                      <span className="stepper-node" />
-                      <span>Vitals</span>
-                    </div>
-                    <div className="stepper-line" />
-                    <div className="stepper-item">
-                      <span className="stepper-node" />
-                      <span>Consultation</span>
-                    </div>
-                    <div className="stepper-line" />
-                    <div className="stepper-item">
-                      <span className="stepper-node" />
-                      <span>Report Ready</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="clinical-card__body">
-                <h3>Live Tracker Mode</h3>
-                <p>
-                  Patients view their exact 4-stage clinical progress from their
-                  phone with clear wait-time estimates and turn notifications.
-                </p>
-              </div>
-            </div>
-
-            {/* Card 3: Unified Clinical Workspace */}
+            {/* Card 3: Unified clinical workspace */}
             <div className="clinical-card clinical-card--wide">
-              <div className="clinical-card__visual clinical-card__visual--handoff">
-                <div className="handoff-diagram">
-                  <div className="handoff-node">
-                    <div className="handoff-node__icon">
-                      <ClipboardCheck size={18} strokeWidth={1.5} />
-                    </div>
-                    <strong>Reception Desk</strong>
-                    <span className="mono-meta">Check-In &amp; Token Issue</span>
-                  </div>
+              <div className="clinical-card__visual clinical-card__visual--workspace">
+                <div className="workspace-toolbar">
+                  <span className="workspace-toolbar__dot" />
+                  <span className="workspace-toolbar__icon"><Activity size={14} strokeWidth={1.5} /></span>
+                  <span className="workspace-toolbar__icon"><Layers size={14} strokeWidth={1.5} /></span>
+                  <span className="workspace-toolbar__icon"><FlaskConical size={14} strokeWidth={1.5} /></span>
+                  <span className="workspace-toolbar__icon"><Monitor size={14} strokeWidth={1.5} /></span>
+                  <span className="workspace-toolbar__pill">Live Sync</span>
+                </div>
 
-                  <div className="handoff-connector" aria-hidden="true">
-                    <span className="handoff-line" />
-                    <ArrowRight size={14} strokeWidth={1.5} />
-                    <span className="handoff-line" />
+                <div className="workspace-avatars">
+                  <div className="workspace-avatar">
+                    <img
+                      src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Receptionist"
+                    />
                   </div>
-
-                  <div className="handoff-node handoff-node--primary">
-                    <div className="handoff-node__icon">
-                      <Stethoscope size={18} strokeWidth={1.5} />
-                    </div>
-                    <strong>Consulting Physician</strong>
-                    <span className="mono-meta">Clinical Notes &amp; Orders</span>
+                  <div className="workspace-avatar">
+                    <img
+                      src="https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Lab Technician"
+                    />
                   </div>
-
-                  <div className="handoff-connector" aria-hidden="true">
-                    <span className="handoff-line" />
-                    <ArrowRight size={14} strokeWidth={1.5} />
-                    <span className="handoff-line" />
+                  <div className="workspace-avatar workspace-avatar--featured">
+                    <img
+                      src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=180&h=180&q=80"
+                      alt="Attending Physician"
+                    />
                   </div>
-
-                  <div className="handoff-node">
-                    <div className="handoff-node__icon">
-                      <FlaskConical size={18} strokeWidth={1.5} />
-                    </div>
-                    <strong>Pathology Lab</strong>
-                    <span className="mono-meta">Specimen &amp; Report Sync</span>
+                  <div className="workspace-avatar">
+                    <img
+                      src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Patient"
+                    />
+                  </div>
+                  <div className="workspace-avatar">
+                    <img
+                      src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=120&h=120&q=80"
+                      alt="Clinic Admin"
+                    />
                   </div>
                 </div>
               </div>
 
               <div className="clinical-card__body">
-                <h3>Unified Clinical Workspace</h3>
+                <h3>Unified clinical workspace</h3>
                 <p>
-                  Connect reception check-ins, consulting physicians, and pathology
-                  laboratories in one structured handoff with zero paper slips.
+                  Connect appointment booking, reception check-ins, doctor
+                  consultations, waiting-room TVs, and encrypted lab reports in
+                  one real-time flow.
                 </p>
               </div>
             </div>
@@ -370,12 +259,12 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* 4. 5-STEP WORKFLOW */}
+      {/* HOW IT WORKS FLOW */}
       <section className="clinical-workflow">
         <div className="clinical-workflow__container">
-          <div className="clinical-section-header">
-            <span className="clinical-pill">CLINICAL WORKFLOW</span>
-            <h2>Five steps from booking to report delivery</h2>
+          <div className="clinical-bento__header">
+            <h2 className="clinical-bento__title">Five steps from booking to report delivery</h2>
+            <span className="clinical-bento__pill">END-TO-END FLOW</span>
           </div>
 
           <div className="workflow-cards-grid">
@@ -385,7 +274,7 @@ export const HomePage = () => {
                 <div key={step.num} className="workflow-porcelain-card">
                   <div className="workflow-porcelain-card__top">
                     <span className="workflow-index">{step.num}</span>
-                    <div className="workflow-icon-box">
+                    <div className="workflow-icon-badge">
                       <IconComp size={18} strokeWidth={1.5} color="#0F766E" />
                     </div>
                   </div>
@@ -398,51 +287,53 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* 5. FINAL CTA / DEMO SIGNUP BANNER */}
-      <section className="clinical-cta-section">
-        <div className="clinical-cta-card">
-          <span className="clinical-pill">CLINICAL DEPLOYMENT</span>
-          <h2>Ready to standardize your clinic&apos;s patient flow?</h2>
-          <p>
-            Streamline OPD queues, eliminate double-bookings, and deliver encrypted
-            diagnostic reports to every patient.
+      {/* NEWSLETTER / CTA */}
+      <section className="marketing-newsletter">
+        <div className="marketing-newsletter__container">
+          <h2 className="newsletter-title">
+            Ready to modernize your clinic&apos;s patient flow?
+          </h2>
+          <p className="newsletter-subtitle">
+            Deploy Drittech in minutes. Streamline queues, eliminate double-bookings, and deliver secure digital care.
           </p>
 
           {newsletterSubmitted ? (
-            <div className="clinical-newsletter-success">
+            <div className="newsletter-success">
               <CheckCircle2 size={20} strokeWidth={1.5} color="#15803D" />
               <div>
-                <strong>Demo guide requested</strong>
-                <span>We have sent our clinical workflow documentation to your email.</span>
+                <strong>Thank you for subscribing!</strong>
+                <p>We&apos;ve sent our clinical flow optimization playbook to your email.</p>
               </div>
             </div>
           ) : (
-            <form className="clinical-newsletter-form" onSubmit={handleNewsletterSubmit}>
-              <div className="clinical-input-wrap">
-                <User size={16} strokeWidth={1.5} className="input-icon" />
-                <input
-                  type="text"
-                  placeholder="Clinician or Administrator Name"
-                  value={subscriberName}
-                  onChange={(e) => setSubscriberName(e.target.value)}
-                  required
-                />
-              </div>
+            <form className="newsletter-form" onSubmit={handleNewsletterSubmit}>
+              <div className="newsletter-input-group">
+                <div className="input-field">
+                  <User size={16} strokeWidth={1.5} className="input-icon" />
+                  <input
+                    type="text"
+                    placeholder="Your Name"
+                    value={subscriberName}
+                    onChange={(e) => setSubscriberName(e.target.value)}
+                    required
+                  />
+                </div>
 
-              <div className="clinical-input-wrap">
-                <Mail size={16} strokeWidth={1.5} className="input-icon" />
-                <input
-                  type="email"
-                  placeholder="Work Email Address"
-                  value={subscriberEmail}
-                  onChange={(e) => setSubscriberEmail(e.target.value)}
-                  required
-                />
-              </div>
+                <div className="input-field">
+                  <Mail size={16} strokeWidth={1.5} className="input-icon" />
+                  <input
+                    type="email"
+                    placeholder="Your Email"
+                    value={subscriberEmail}
+                    onChange={(e) => setSubscriberEmail(e.target.value)}
+                    required
+                  />
+                </div>
 
-              <button type="submit" className="clinical-btn-primary">
-                Request Demo Guide
-              </button>
+                <button type="submit" className="newsletter-submit-btn">
+                  Subscribe
+                </button>
+              </div>
             </form>
           )}
         </div>
