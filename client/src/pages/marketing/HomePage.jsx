@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   Calendar,
   QrCode,
   Smartphone,
@@ -16,30 +15,51 @@ import {
   Mail,
   ClipboardCheck,
   Building2,
+  Activity,
 } from 'lucide-react';
 import { MarketingHeader } from '../../components/layout/MarketingHeader';
 import { MarketingFooter } from '../../components/layout/MarketingFooter';
 import './Marketing.scss';
 
 export const HomePage = () => {
-  const [queueTab, setQueueTab] = useState('walkins');
   const [newsletterSubmitted, setNewsletterSubmitted] = useState(false);
   const [subscriberName, setSubscriberName] = useState('');
   const [subscriberEmail, setSubscriberEmail] = useState('');
 
-  const walkInTokens = [
-    { token: '#T-14', patient: 'Sophia Martinez', dept: 'General OPD • Room 102', wait: '04 min', status: 'vitals', statusLabel: 'In Vitals' },
-    { token: '#T-15', patient: 'James Wilson', dept: 'Cardiology • Room 205', wait: '12 min', status: 'lab', statusLabel: 'Lab Ordered' },
-    { token: '#T-16', patient: 'Robert Henderson', dept: 'General OPD • Room 102', wait: '18 min', status: 'ready', statusLabel: 'Report Ready' },
+  const triageRows = [
+    {
+      token: '#T-08',
+      initials: 'S.M.',
+      doctorRoom: 'Dr. Sarah Jenkins • Room 102',
+      statusType: 'amber',
+      statusLabel: 'Waiting / Vitals',
+      wait: '04 min',
+    },
+    {
+      token: '#T-09',
+      initials: 'J.W.',
+      doctorRoom: 'Dr. Marcus Vance • Room 205',
+      statusType: 'blue',
+      statusLabel: 'Lab Ordered',
+      wait: '12 min',
+    },
+    {
+      token: '#T-10',
+      initials: 'R.H.',
+      doctorRoom: 'Dr. Sarah Jenkins • Room 102',
+      statusType: 'green',
+      statusLabel: 'Report Ready',
+      wait: '00 min',
+    },
+    {
+      token: '#T-11',
+      initials: 'E.L.',
+      doctorRoom: 'Dr. Elena Rostova • Room 108',
+      statusType: 'amber',
+      statusLabel: 'Waiting / Vitals',
+      wait: '16 min',
+    },
   ];
-
-  const appointmentTokens = [
-    { token: '#A-08', patient: 'Elena Rostova', dept: 'Cardiology • 10:30 AM', wait: 'On Time', status: 'ready', statusLabel: 'Checked In' },
-    { token: '#A-09', patient: 'Emma Watson-Lee', dept: 'Pediatrics • 10:45 AM', wait: '06 min', status: 'vitals', statusLabel: 'In Vitals' },
-    { token: '#A-10', patient: 'David Kim', dept: 'Diagnostics • 11:00 AM', wait: '15 min', status: 'lab', statusLabel: 'Lab Ordered' },
-  ];
-
-  const activeQueueList = queueTab === 'walkins' ? walkInTokens : appointmentTokens;
 
   const workflowSteps = [
     {
@@ -82,18 +102,15 @@ export const HomePage = () => {
   };
 
   return (
-    <div className="marketing-page clinical-light">
+    <div className="marketing-page">
       <MarketingHeader />
 
-      {/* 1. HERO SECTION */}
+      {/* 1. STATIC & AUTHORITATIVE HERO */}
       <section className="clinical-hero">
-        <div className="clinical-hero__grid-bg" aria-hidden="true" />
-        <div className="clinical-hero__vignette" aria-hidden="true" />
-
         <div className="clinical-hero__container">
           <div className="clinical-eyebrow">
-            <ShieldCheck size={14} strokeWidth={1.75} />
-            <span>HIPAA-READY • END-TO-END ENCRYPTED</span>
+            <ShieldCheck size={14} strokeWidth={1.5} />
+            <span>HIPAA-Ready • End-to-End Encrypted</span>
           </div>
 
           <h1 className="clinical-hero__title">
@@ -101,34 +118,34 @@ export const HomePage = () => {
           </h1>
 
           <p className="clinical-hero__subtitle">
-            Real-time OPD token queues, automated appointment routing, and instant
-            diagnostic lab sync in one unified clinical workspace.
+            Real-time OPD token queues, structured appointment routing, and instant
+            diagnostic report delivery in one unified clinical workspace.
           </p>
 
           <div className="clinical-hero__actions">
             <Link to="/register" className="clinical-btn-primary">
-              <span>Book a Clinic Demo</span>
-              <ArrowRight size={16} strokeWidth={1.75} />
+              <span>Get Started</span>
+              <ArrowRight size={16} strokeWidth={1.5} />
             </Link>
             <Link to="/how-it-works" className="clinical-btn-secondary">
-              <span>View Clinical Workflow</span>
+              <span>Explore Clinical Workflow</span>
             </Link>
           </div>
 
-          {/* Realistic Light-Mode Clinic Triage & Live Queue Preview Card */}
+          {/* Static Clinic Triage & OPD Queue Preview Card */}
           <div className="triage-preview">
             <div className="triage-preview__header">
               <div className="triage-preview__title-group">
-                <span className="live-indicator" />
+                <span className="status-dot-static" />
                 <div>
-                  <strong>Clinic Triage &amp; Live Queue</strong>
+                  <strong>Clinic Triage &amp; OPD Queue</strong>
                   <span className="triage-preview__meta">
-                    Polyclinic OPD • Synchronized 02s ago
+                    OUTPATIENT DESK • 10:42 AM UTC
                   </span>
                 </div>
               </div>
               <div className="triage-preview__stats">
-                <span className="mono-chip">ACTIVE TOKENS: 14</span>
+                <span className="mono-chip">TOKENS: 14</span>
                 <span className="mono-chip mono-chip--teal">AVG WAIT: 11M</span>
               </div>
             </div>
@@ -137,44 +154,33 @@ export const HomePage = () => {
               <table className="triage-table">
                 <thead>
                   <tr>
-                    <th>Token</th>
+                    <th>Token ID</th>
                     <th>Patient</th>
-                    <th>Assigned Room &amp; Physician</th>
-                    <th>Est. Wait</th>
-                    <th>Clinical Status</th>
+                    <th>Assigned Doctor / Room</th>
+                    <th>Status</th>
+                    <th>Wait Time</th>
                   </tr>
                 </thead>
                 <tbody>
-                  <tr>
-                    <td><span className="token-badge">#T-14</span></td>
-                    <td>
-                      <strong>Sophia Martinez</strong>
-                      <span className="sub-id">PAT-2026-0002</span>
-                    </td>
-                    <td>Room 102 • Dr. Sarah Jenkins (General OPD)</td>
-                    <td><span className="mono-time">04 mins</span></td>
-                    <td><span className="status-pill status-pill--amber">In Vitals</span></td>
-                  </tr>
-                  <tr>
-                    <td><span className="token-badge">#T-15</span></td>
-                    <td>
-                      <strong>James Wilson</strong>
-                      <span className="sub-id">PAT-2026-0001</span>
-                    </td>
-                    <td>Room 205 • Dr. Marcus Vance (Cardiology)</td>
-                    <td><span className="mono-time">12 mins</span></td>
-                    <td><span className="status-pill status-pill--cobalt">Lab Ordered</span></td>
-                  </tr>
-                  <tr>
-                    <td><span className="token-badge">#T-16</span></td>
-                    <td>
-                      <strong>Robert Henderson</strong>
-                      <span className="sub-id">PAT-2026-0003</span>
-                    </td>
-                    <td>Room 102 • Dr. Sarah Jenkins (Follow-up)</td>
-                    <td><span className="mono-time">00 mins</span></td>
-                    <td><span className="status-pill status-pill--emerald">Report Ready</span></td>
-                  </tr>
+                  {triageRows.map((row) => (
+                    <tr key={row.token}>
+                      <td>
+                        <span className="token-badge">{row.token}</span>
+                      </td>
+                      <td>
+                        <span className="patient-initials">{row.initials}</span>
+                      </td>
+                      <td>{row.doctorRoom}</td>
+                      <td>
+                        <span className={`status-pill status-pill--${row.statusType}`}>
+                          {row.statusLabel}
+                        </span>
+                      </td>
+                      <td>
+                        <span className="mono-time">{row.wait}</span>
+                      </td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
@@ -186,7 +192,7 @@ export const HomePage = () => {
       <section className="clinical-trusted">
         <div className="clinical-trusted__container">
           <p className="clinical-trusted__label">
-            TRUSTED BY OUTPATIENT POLYCLINICS &amp; DIAGNOSTIC CENTERS
+            TRUSTED BY OUTPATIENT POLYCLINICS &amp; DIAGNOSTIC LABS
           </p>
           <div className="clinical-trusted__logos">
             <span className="clinical-trusted__item">
@@ -212,7 +218,7 @@ export const HomePage = () => {
             <span className="clinical-pill">CLINICAL OPERATIONS</span>
             <h2>Built for daily clinical operations</h2>
             <p>
-              Purpose-built workflows that eliminate front-desk bottlenecks and keep
+              Structured workflows that eliminate front-desk bottlenecks and keep
               physicians, lab technicians, and patients aligned.
             </p>
           </div>
@@ -221,49 +227,44 @@ export const HomePage = () => {
             {/* Card 1: Live Queue Sync */}
             <div className="clinical-card">
               <div className="clinical-card__visual">
-                <div className="queue-switcher" role="tablist" aria-label="Queue mode switcher">
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={queueTab === 'walkins'}
-                    className={`queue-switcher__btn ${queueTab === 'walkins' ? 'queue-switcher__btn--active' : ''}`}
-                    onClick={() => setQueueTab('walkins')}
-                  >
-                    OPD Walk-Ins
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={queueTab === 'appointments'}
-                    className={`queue-switcher__btn ${queueTab === 'appointments' ? 'queue-switcher__btn--active' : ''}`}
-                    onClick={() => setQueueTab('appointments')}
-                  >
-                    Appointments
-                  </button>
+                <div className="static-segmented" aria-label="Queue mode display">
+                  <span className="static-segmented__item static-segmented__item--active">
+                    Walk-In OPD
+                  </span>
+                  <span className="static-segmented__divider">|</span>
+                  <span className="static-segmented__item">
+                    Scheduled Slots
+                  </span>
                 </div>
 
                 <div className="mini-token-list">
-                  {activeQueueList.map((item) => (
-                    <div key={item.token} className="mini-token-row">
-                      <span className="token-badge">{item.token}</span>
-                      <div className="mini-token-row__info">
-                        <strong>{item.patient}</strong>
-                        <span>{item.dept}</span>
-                      </div>
-                      <span className="mono-time">{item.wait}</span>
-                      <span className={`status-pill status-pill--${item.status === 'ready' ? 'emerald' : item.status === 'lab' ? 'cobalt' : 'amber'}`}>
-                        {item.statusLabel}
-                      </span>
+                  <div className="mini-token-row">
+                    <span className="token-badge">#T-08</span>
+                    <div className="mini-token-row__info">
+                      <strong>S.M. — General OPD</strong>
+                      <span>Room 102 • Dr. Sarah Jenkins</span>
                     </div>
-                  ))}
+                    <span className="mono-time">04 min</span>
+                    <span className="status-pill status-pill--amber">Waiting / Vitals</span>
+                  </div>
+
+                  <div className="mini-token-row">
+                    <span className="token-badge">#T-09</span>
+                    <div className="mini-token-row__info">
+                      <strong>J.W. — Cardiology</strong>
+                      <span>Room 205 • Dr. Marcus Vance</span>
+                    </div>
+                    <span className="mono-time">12 min</span>
+                    <span className="status-pill status-pill--blue">Lab Ordered</span>
+                  </div>
                 </div>
               </div>
 
               <div className="clinical-card__body">
                 <h3>Live Queue Sync</h3>
                 <p>
-                  Switch seamlessly between scheduled appointments and walk-in triage
-                  with atomic token sequencing and real-time wait recalculation.
+                  Coordinate walk-in OPD triage and scheduled appointments with
+                  date-scoped token sequencing and deterministic wait calculation.
                 </p>
               </div>
             </div>
@@ -271,21 +272,21 @@ export const HomePage = () => {
             {/* Card 2: Live Tracker Mode */}
             <div className="clinical-card">
               <div className="clinical-card__visual">
-                <div className="mobile-tracker-preview">
-                  <div className="mobile-tracker-preview__top">
+                <div className="patient-journey-card">
+                  <div className="patient-journey-card__top">
                     <div>
-                      <span className="mono-label">TOKEN #T-14</span>
-                      <strong>Live Visit Progress</strong>
+                      <span className="mono-label">TOKEN #T-08</span>
+                      <strong>Patient Journey Status</strong>
                     </div>
                     <span className="eta-badge">
-                      <Clock size={12} strokeWidth={1.75} /> ETA 08m
+                      <Clock size={12} strokeWidth={1.5} /> ETA 08 min
                     </span>
                   </div>
 
                   <div className="clinical-stepper">
                     <div className="stepper-item stepper-item--done">
                       <span className="stepper-node" />
-                      <span>QR Check-In</span>
+                      <span>Checked In</span>
                     </div>
                     <div className="stepper-line stepper-line--done" />
                     <div className="stepper-item stepper-item--active">
@@ -300,7 +301,7 @@ export const HomePage = () => {
                     <div className="stepper-line" />
                     <div className="stepper-item">
                       <span className="stepper-node" />
-                      <span>Digital Report</span>
+                      <span>Report Ready</span>
                     </div>
                   </div>
                 </div>
@@ -309,8 +310,8 @@ export const HomePage = () => {
               <div className="clinical-card__body">
                 <h3>Live Tracker Mode</h3>
                 <p>
-                  Patients monitor their exact clinical stage from their phone and
-                  receive 15-minute turn approaching alerts before entering the room.
+                  Patients view their exact 4-stage clinical progress from their
+                  phone with clear wait-time estimates and turn notifications.
                 </p>
               </div>
             </div>
@@ -321,39 +322,37 @@ export const HomePage = () => {
                 <div className="handoff-diagram">
                   <div className="handoff-node">
                     <div className="handoff-node__icon">
-                      <ClipboardCheck size={20} strokeWidth={1.5} />
+                      <ClipboardCheck size={18} strokeWidth={1.5} />
                     </div>
                     <strong>Reception Desk</strong>
-                    <span className="mono-meta">Token Dispatch &amp; Triage</span>
+                    <span className="mono-meta">Check-In &amp; Token Issue</span>
                   </div>
 
                   <div className="handoff-connector" aria-hidden="true">
-                    <svg viewBox="0 0 120 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <line x1="0" y1="12" x2="120" y2="12" stroke="#DCE4E1" strokeWidth="1.5" strokeDasharray="4 4" />
-                      <circle className="pulse-orb" cx="0" cy="12" r="4" fill="#0F766E" />
-                    </svg>
+                    <span className="handoff-line" />
+                    <ArrowRight size={14} strokeWidth={1.5} />
+                    <span className="handoff-line" />
                   </div>
 
                   <div className="handoff-node handoff-node--primary">
                     <div className="handoff-node__icon">
-                      <Stethoscope size={20} strokeWidth={1.5} />
+                      <Stethoscope size={18} strokeWidth={1.5} />
                     </div>
                     <strong>Consulting Physician</strong>
-                    <span className="mono-meta">Notes, Rx &amp; Lab Orders</span>
+                    <span className="mono-meta">Clinical Notes &amp; Orders</span>
                   </div>
 
                   <div className="handoff-connector" aria-hidden="true">
-                    <svg viewBox="0 0 120 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                      <line x1="0" y1="12" x2="120" y2="12" stroke="#DCE4E1" strokeWidth="1.5" strokeDasharray="4 4" />
-                      <circle className="pulse-orb pulse-orb--delayed" cx="0" cy="12" r="4" fill="#1D4ED8" />
-                    </svg>
+                    <span className="handoff-line" />
+                    <ArrowRight size={14} strokeWidth={1.5} />
+                    <span className="handoff-line" />
                   </div>
 
                   <div className="handoff-node">
                     <div className="handoff-node__icon">
-                      <FlaskConical size={20} strokeWidth={1.5} />
+                      <FlaskConical size={18} strokeWidth={1.5} />
                     </div>
-                    <strong>Diagnostic Lab</strong>
+                    <strong>Pathology Lab</strong>
                     <span className="mono-meta">Specimen &amp; Report Sync</span>
                   </div>
                 </div>
@@ -362,8 +361,8 @@ export const HomePage = () => {
               <div className="clinical-card__body">
                 <h3>Unified Clinical Workspace</h3>
                 <p>
-                  Connect reception check-ins, physician consultations, and diagnostic
-                  lab orders in one continuous digital handoff with zero paper slips.
+                  Connect reception check-ins, consulting physicians, and pathology
+                  laboratories in one structured handoff with zero paper slips.
                 </p>
               </div>
             </div>
@@ -371,11 +370,11 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* 4. 5-STEP CLINICAL WORKFLOW */}
+      {/* 4. 5-STEP WORKFLOW */}
       <section className="clinical-workflow">
         <div className="clinical-workflow__container">
           <div className="clinical-section-header">
-            <span className="clinical-pill">END-TO-END PROTOCOL</span>
+            <span className="clinical-pill">CLINICAL WORKFLOW</span>
             <h2>Five steps from booking to report delivery</h2>
           </div>
 
@@ -387,7 +386,7 @@ export const HomePage = () => {
                   <div className="workflow-porcelain-card__top">
                     <span className="workflow-index">{step.num}</span>
                     <div className="workflow-icon-box">
-                      <IconComp size={20} strokeWidth={1.5} color="#0F766E" />
+                      <IconComp size={18} strokeWidth={1.5} color="#0F766E" />
                     </div>
                   </div>
                   <h4>{step.title}</h4>
@@ -399,11 +398,11 @@ export const HomePage = () => {
         </div>
       </section>
 
-      {/* 5. FINAL CTA / CLINICAL BRIEFING NEWSLETTER */}
+      {/* 5. FINAL CTA / DEMO SIGNUP BANNER */}
       <section className="clinical-cta-section">
         <div className="clinical-cta-card">
-          <span className="clinical-pill">DEPLOY IN MINUTES</span>
-          <h2>Ready to modernize your clinic&apos;s patient flow?</h2>
+          <span className="clinical-pill">CLINICAL DEPLOYMENT</span>
+          <h2>Ready to standardize your clinic&apos;s patient flow?</h2>
           <p>
             Streamline OPD queues, eliminate double-bookings, and deliver encrypted
             diagnostic reports to every patient.
@@ -411,10 +410,10 @@ export const HomePage = () => {
 
           {newsletterSubmitted ? (
             <div className="clinical-newsletter-success">
-              <CheckCircle2 size={20} strokeWidth={1.75} color="#15803D" />
+              <CheckCircle2 size={20} strokeWidth={1.5} color="#15803D" />
               <div>
-                <strong>Briefing requested</strong>
-                <span>We&apos;ve sent our clinical workflow implementation guide to your inbox.</span>
+                <strong>Demo guide requested</strong>
+                <span>We have sent our clinical workflow documentation to your email.</span>
               </div>
             </div>
           ) : (

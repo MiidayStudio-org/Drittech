@@ -115,19 +115,16 @@
       font-size: 0.8125rem;
       font-weight: 600;
       padding: 0.525rem 1.15rem;
-      border-radius: 10px;
+      border-radius: 8px;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       gap: 0.4rem;
       border: 1px solid #0F766E;
-      box-shadow: 0 2px 8px rgba(15, 118, 110, 0.18);
-      transition: all 0.18s ease;
 
       &:hover {
         background-color: #115E59;
         border-color: #115E59;
-        transform: translateY(-1px);
       }
     }
   }

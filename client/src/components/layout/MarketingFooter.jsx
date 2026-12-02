@@ -20,7 +20,7 @@ export const MarketingFooter = () => {
             </p>
             <div className="marketing-footer__status-pill">
               <span className="status-dot" />
-              <span>All Clinical Systems Operational • 99.98% Uptime</span>
+              <span>All Clinical Systems Operational</span>
             </div>
           </div>
 
