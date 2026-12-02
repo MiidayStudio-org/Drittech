@@ -2,22 +2,19 @@
 @use '../../styles/abstracts/mixins' as *;
 
 .marketing-footer {
-  background-color: #080A0E;
-  padding: 0 1rem 0.5rem;
+  background-color: #050507;
+  padding: 0;
   position: relative;
   overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
 
   &__container {
-    max-width: 1280px;
+    max-width: 1200px;
     margin: 0 auto;
-    background-color: #FFFFFF;
-    border-radius: 28px 28px 24px 24px;
-    padding: 3.5rem 2.5rem 2rem;
-    box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.4);
+    padding: 4rem 2rem 2.5rem;
 
     @include mobile {
-      padding: 2.25rem 1.5rem 1.5rem;
-      border-radius: 20px 20px 16px 16px;
+      padding: 2.5rem 1.25rem 2rem;
     }
   }
 
@@ -25,7 +22,7 @@
     display: grid;
     grid-template-columns: 2fr 1fr 1fr 1fr;
     gap: 3rem;
-    margin-bottom: 2.75rem;
+    margin-bottom: 3rem;
 
     @include tablet {
       grid-template-columns: 1fr 1fr;
@@ -52,30 +49,30 @@
   }
 
   &__logo-icon {
-    width: 32px;
-    height: 32px;
+    width: 30px;
+    height: 30px;
     border-radius: 8px;
-    background: linear-gradient(135deg, #00F0D1 0%, #0F766E 100%);
+    background: rgba(255, 255, 255, 0.08);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     @include flex-center;
-    box-shadow: 0 2px 8px rgba(0, 240, 209, 0.35);
 
     svg {
-      color: #000000;
-      stroke-width: 2.5;
+      color: #FFFFFF;
+      stroke-width: 2.2;
     }
   }
 
   &__logo-text {
     font-family: $font-heading;
-    font-size: 1.35rem;
-    font-weight: 800;
-    color: #0F172A;
-    letter-spacing: -0.03em;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: #FFFFFF;
+    letter-spacing: -0.025em;
   }
 
   &__tagline {
     font-size: 0.875rem;
-    color: #64748B;
+    color: #71717A;
     line-height: 1.6;
     max-width: 340px;
   }
@@ -84,23 +81,23 @@
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.4rem 0.85rem;
-    background-color: #F8FAFC;
-    border: 1px solid #E2E8F0;
+    padding: 0.35rem 0.85rem;
+    background-color: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.1);
     border-radius: $radius-full;
     font-size: 0.75rem;
-    font-weight: 600;
-    color: #0F766E;
+    font-weight: 500;
+    color: #A1A1AA;
     width: fit-content;
   }
 
   &__column {
     h4 {
-      color: #0F172A;
-      font-size: 0.875rem;
-      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 0.75rem;
+      font-weight: 600;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
+      letter-spacing: 0.06em;
       margin-bottom: 1.25rem;
     }
 
@@ -110,29 +107,28 @@
       gap: 0.7rem;
 
       li a {
-        color: #64748B;
+        color: #71717A;
         font-size: 0.875rem;
         transition: color $transition-fast;
         text-decoration: none;
 
         &:hover {
-          color: #000000;
-          font-weight: 500;
+          color: #FFFFFF;
         }
       }
     }
   }
 
   &__bottom {
-    padding-top: 1.75rem;
-    border-top: 1px solid #F1F5F9;
+    padding-top: 2rem;
+    border-top: 1px solid rgba(255, 255, 255, 0.06);
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 1.25rem;
     font-size: 0.8125rem;
-    color: #64748B;
+    color: #52525B;
 
     @include tablet {
       flex-direction: column;
@@ -153,32 +149,32 @@
       align-items: center;
       gap: 0.35rem;
       font-size: 0.71875rem;
-      font-weight: 600;
-      color: #475569;
-      background-color: #F8FAFC;
-      border: 1px solid #E2E8F0;
+      font-weight: 500;
+      color: #A1A1AA;
+      background-color: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.08);
       border-radius: 9999px;
-      padding: 0.2rem 0.65rem;
+      padding: 0.25rem 0.7rem;
       transition: all 0.2s ease;
 
       &:hover {
-        background-color: #0F172A;
+        background-color: rgba(255, 255, 255, 0.08);
         color: #FFFFFF;
-        border-color: #0F172A;
+        border-color: rgba(255, 255, 255, 0.18);
       }
 
       .platform-dot {
         width: 5px;
         height: 5px;
         border-radius: 50%;
-        background-color: #00F0D1;
+        background-color: #22D3EE;
       }
     }
   }
 
   &__legal-note {
     font-size: 0.75rem;
-    color: #94A3B8;
+    color: #52525B;
     max-width: 480px;
 
     @include tablet {

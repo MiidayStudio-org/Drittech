@@ -68,17 +68,12 @@ export const MarketingHeader = () => {
           {isAuthenticated ? (
             <Link to={getDashboardPath()} className="btn-getstarted">
               <span>Dashboard</span>
-              <ArrowRight size={16} />
+              <ArrowRight size={15} />
             </Link>
           ) : (
-            <>
-              <Link to="/login" className="btn-signin">
-                Sign In
-              </Link>
-              <Link to="/register" className="btn-getstarted">
-                Get Started
-              </Link>
-            </>
+            <Link to="/login" className="btn-signin">
+              Sign in
+            </Link>
           )}
         </div>
 
