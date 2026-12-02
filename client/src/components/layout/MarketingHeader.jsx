@@ -40,11 +40,8 @@ export const MarketingHeader = () => {
       <div className="marketing-header__container">
         <Link to="/" className="marketing-header__logo">
           <div className="marketing-header__logo-icon">
-            <svg viewBox="0 0 100 100" width="26" height="26" xmlns="http://www.w3.org/2000/svg">
-              <circle cx="38" cy="50" r="32" fill="#00AEEF"/>
-              <circle cx="38" cy="50" r="12" fill="white"/>
-              <path d="M50 22 C70 22 88 28 88 42 C88 52 78 56 68 58 L50 62 L50 50 L66 48 C74 47 76 44 74 40 C72 36 64 34 50 34 Z" fill="#0090C8"/>
-              <path d="M50 62 L50 74 L66 68 C76 64 82 58 80 52 C78 48 74 48 68 50 Z" fill="#007BB0"/>
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
+              <path d="M22 12h-4l-3 9L9 3l-3 9H2" />
             </svg>
           </div>
           <span className="marketing-header__logo-text">Drittech</span>
@@ -71,9 +68,14 @@ export const MarketingHeader = () => {
               <ArrowRight size={15} />
             </Link>
           ) : (
-            <Link to="/login" className="btn-signin">
-              Sign in
-            </Link>
+            <>
+              <Link to="/login" className="btn-signin">
+                Sign in
+              </Link>
+              <Link to="/register" className="btn-getstarted">
+                Get Started
+              </Link>
+            </>
           )}
         </div>
 

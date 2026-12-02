@@ -2,41 +2,88 @@
 @use '../../styles/abstracts/mixins' as *;
 
 // ====================================================
-// Pitch-Black Minimalist SaaS Design System (Velt Style)
+// Editorial Clinical Healthcare SaaS Design System
+// Background: Warm Clinical Alabaster (#F7F9F8)
+// Surfaces:   Crisp Porcelain (#FFFFFF)
+// Borders:    #DCE4E1 / Grid Hairlines: #E6ECEA
+// Accent:     Clinical Teal (#0F766E) / Wash: #F0FDFA
 // ====================================================
 .marketing-page {
-  background-color: #050507;
-  color: #FFFFFF;
+  background-color: #F7F9F8;
+  color: #0F172A;
   min-height: 100vh;
   font-family: $font-sans;
   overflow-x: hidden;
   position: relative;
 }
 
-.text-cyan {
-  color: #22D3EE;
+.clinical-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.32rem 0.9rem;
+  border-radius: 9999px;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0F766E;
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+}
+
+.clinical-section-header {
+  text-align: center;
+  max-width: 660px;
+  margin: 0 auto 3.25rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.9rem;
+
+  h2 {
+    font-family: $font-heading;
+    font-size: 2.35rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    margin: 0;
+
+    @include mobile {
+      font-size: 1.75rem;
+    }
+  }
+
+  p {
+    font-size: 1rem;
+    color: #475569;
+    line-height: 1.6;
+    margin: 0;
+  }
 }
 
 // ====================================================
-// 1. HERO SECTION (Pitch-Black Grid + Floating Cursors)
+// 1. HERO SECTION
 // ====================================================
-.velt-hero {
+.clinical-hero {
   position: relative;
-  padding: 6.5rem 1.5rem 5rem;
+  padding: 5.25rem 1.5rem 4.5rem;
   text-align: center;
   overflow: hidden;
-  background-color: #050507;
+  background-color: #F7F9F8;
 
   @include mobile {
-    padding: 4.5rem 1.25rem 3.5rem;
+    padding: 3.5rem 1.25rem 3rem;
   }
 
   &__grid-bg {
     position: absolute;
     inset: 0;
     background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+      linear-gradient(to right, #E6ECEA 1px, transparent 1px),
+      linear-gradient(to bottom, #E6ECEA 1px, transparent 1px);
     background-size: 48px 48px;
     pointer-events: none;
   }
@@ -45,10 +92,10 @@
     position: absolute;
     inset: 0;
     background: radial-gradient(
-      ellipse 70% 65% at 50% 45%,
+      ellipse 75% 70% at 50% 38%,
       transparent 20%,
-      rgba(5, 5, 7, 0.75) 70%,
-      #050507 100%
+      rgba(247, 249, 248, 0.72) 72%,
+      #F7F9F8 100%
     );
     pointer-events: none;
   }
@@ -56,7 +103,7 @@
   &__container {
     position: relative;
     z-index: 2;
-    max-width: 780px;
+    max-width: 1040px;
     margin: 0 auto;
     display: flex;
     flex-direction: column;
@@ -65,27 +112,28 @@
 
   &__title {
     font-family: $font-heading;
-    font-size: 3.75rem;
+    font-size: 3.5rem;
     font-weight: 700;
-    line-height: 1.08;
-    letter-spacing: -0.04em;
-    color: #FFFFFF;
-    margin: 0 0 1.5rem;
+    line-height: 1.1;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    max-width: 780px;
+    margin: 1.25rem 0 1.25rem;
 
     @include tablet {
-      font-size: 2.85rem;
+      font-size: 2.75rem;
     }
 
     @include mobile {
-      font-size: 2.15rem;
+      font-size: 2.05rem;
     }
   }
 
   &__subtitle {
-    font-size: 1rem;
-    color: #71717A;
-    max-width: 480px;
-    line-height: 1.6;
+    font-size: 1.0625rem;
+    color: #475569;
+    max-width: 600px;
+    line-height: 1.65;
     margin: 0 0 2.25rem;
 
     @include mobile {
@@ -97,141 +145,275 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 1rem;
+    gap: 0.875rem;
+    margin-bottom: 3.5rem;
+    flex-wrap: wrap;
   }
 }
 
-.velt-btn-white {
+.clinical-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.9rem;
+  border-radius: 9999px;
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  color: #0F766E;
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.clinical-btn-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.4rem;
-  background-color: #FFFFFF;
-  color: #050507;
+  gap: 0.5rem;
+  background-color: #0F766E;
+  color: #FFFFFF;
   font-size: 0.9375rem;
   font-weight: 600;
-  padding: 0.85rem 1.75rem;
-  border-radius: 12px;
+  padding: 0.825rem 1.65rem;
+  border-radius: 10px;
+  border: 1px solid #0F766E;
   text-decoration: none;
-  box-shadow: 0 8px 30px rgba(255, 255, 255, 0.12);
-  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(15, 118, 110, 0.2);
+  transition: all 0.2s ease;
 
   &:hover {
-    background-color: #E4E4E7;
-    transform: translateY(-2px);
-    box-shadow: 0 12px 36px rgba(255, 255, 255, 0.18);
+    background-color: #115E59;
+    border-color: #115E59;
+    transform: translateY(-1px);
   }
 }
 
-// Floating Role Cursors around the Hero
-.velt-cursor {
-  position: absolute;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  pointer-events: none;
-  animation: veltFloat 6s ease-in-out infinite;
+.clinical-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  background-color: #FFFFFF;
+  color: #0F172A;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  padding: 0.825rem 1.5rem;
+  border-radius: 10px;
+  border: 1px solid #DCE4E1;
+  text-decoration: none;
+  transition: all 0.2s ease;
 
-  @include tablet {
-    display: none;
+  &:hover {
+    border-color: #0F766E;
+    color: #0F766E;
+    background-color: #F0FDFA;
+  }
+}
+
+// ====================================================
+// HERO TRIAGE & LIVE QUEUE PREVIEW CARD
+// ====================================================
+.triage-preview {
+  width: 100%;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 16px;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+  overflow: hidden;
+  text-align: left;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.1rem 1.5rem;
+    border-bottom: 1px solid #E6ECEA;
+    background-color: #FAFBFB;
+    flex-wrap: wrap;
+    gap: 1rem;
   }
 
-  &__arrow {
-    margin-left: 100%;
-    margin-bottom: -2px;
+  &__title-group {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+
+    strong {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #0F172A;
+    }
   }
 
-  &__pill {
-    padding: 0.28rem 0.75rem;
-    border-radius: 9999px;
+  &__meta {
+    display: block;
+    font-family: $font-mono;
+    font-size: 0.71875rem;
+    color: #475569;
+  }
+
+  &__stats {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  &__table-wrap {
+    overflow-x: auto;
+  }
+}
+
+.live-indicator {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background-color: #15803D;
+  box-shadow: 0 0 0 4px rgba(21, 128, 61, 0.14);
+  flex-shrink: 0;
+}
+
+.mono-chip {
+  font-family: $font-mono;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
+  border-radius: 6px;
+  background-color: #F7F9F8;
+  border: 1px solid #DCE4E1;
+  color: #475569;
+
+  &--teal {
+    background-color: #F0FDFA;
+    border-color: #CCFBF1;
+    color: #0F766E;
+  }
+}
+
+.triage-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+
+  th {
+    padding: 0.8rem 1.5rem;
+    text-align: left;
+    font-family: $font-mono;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.01em;
-    color: #050507;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: #475569;
+    border-bottom: 1px solid #E6ECEA;
+    background-color: #FFFFFF;
+  }
 
-    &--cyan {
-      background-color: #22D3EE;
+  td {
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid #F1F5F4;
+    color: #0F172A;
+    vertical-align: middle;
+
+    strong {
+      display: block;
+      font-weight: 600;
+      color: #0F172A;
     }
-    &--blue {
-      background-color: #3B82F6;
-      color: #FFFFFF;
-    }
-    &--green {
-      background-color: #22C55E;
-    }
-    &--pink {
-      background-color: #EC4899;
-      color: #FFFFFF;
+
+    .sub-id {
+      display: block;
+      font-family: $font-mono;
+      font-size: 0.71875rem;
+      color: #64748B;
+      margin-top: 2px;
     }
   }
 
-  &--tl {
-    top: 14%;
-    left: 7%;
-    animation-delay: 0s;
-  }
-
-  &--tr {
-    top: 32%;
-    right: 8%;
-    animation-delay: 1.5s;
-    align-items: flex-end;
-
-    .velt-cursor__arrow {
-      margin-left: 0;
-      margin-right: 100%;
-    }
-  }
-
-  &--bl {
-    bottom: 16%;
-    left: 10%;
-    animation-delay: 3s;
-  }
-
-  &--br {
-    bottom: 18%;
-    right: 9%;
-    animation-delay: 4.5s;
-    align-items: flex-end;
-
-    .velt-cursor__arrow {
-      margin-left: 0;
-      margin-right: 100%;
-    }
+  tr:last-child td {
+    border-bottom: none;
   }
 }
 
-@keyframes veltFloat {
-  0%, 100% {
-    transform: translateY(0px);
+.token-badge {
+  display: inline-block;
+  font-family: $font-mono;
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.25rem 0.55rem;
+  border-radius: 6px;
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  color: #0F766E;
+}
+
+.mono-time {
+  font-family: $font-mono;
+  font-size: 0.78125rem;
+  font-weight: 500;
+  color: #475569;
+}
+
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: $font-mono;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  padding: 0.28rem 0.68rem;
+  border-radius: 9999px;
+  white-space: nowrap;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background-color: currentColor;
   }
-  50% {
-    transform: translateY(-8px);
+
+  &--emerald {
+    background-color: #F0FDF4;
+    color: #15803D;
+    border: 1px solid #BBF7D0;
+  }
+
+  &--amber {
+    background-color: #FFFBEB;
+    color: #B45309;
+    border: 1px solid #FDE68A;
+  }
+
+  &--cobalt {
+    background-color: #EFF6FF;
+    color: #1D4ED8;
+    border: 1px solid #BFDBFE;
   }
 }
 
 // ====================================================
-// 2. TRUSTED BY BAR
+// 2. TRUSTED BY CLINICS STRIP
 // ====================================================
-.velt-trusted {
-  padding: 2.25rem 1.5rem 4rem;
-  background-color: #050507;
+.clinical-trusted {
+  padding: 2rem 1.5rem 3.5rem;
+  background-color: #F7F9F8;
   text-align: center;
 
   &__container {
-    max-width: 960px;
+    max-width: 980px;
     margin: 0 auto;
   }
 
   &__label {
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #71717A;
-    margin: 0 0 1.5rem;
-    letter-spacing: 0.02em;
+    font-family: $font-mono;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #64748B;
+    margin: 0 0 1.35rem;
   }
 
   &__logos {
@@ -239,369 +421,398 @@
     flex-wrap: wrap;
     align-items: center;
     justify-content: center;
-    gap: 2.5rem;
+    gap: 2.25rem;
 
     @include mobile {
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
   }
 
-  &__logo {
+  &__item {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.5rem;
     font-family: $font-heading;
-    font-size: 1.05rem;
-    font-weight: 700;
-    color: #E4E4E7;
-    letter-spacing: -0.02em;
-    opacity: 0.85;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: #475569;
 
-    &--badge {
-      font-size: 0.875rem;
-      font-weight: 500;
-      color: #A1A1AA;
-
-      .badge-box {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 20px;
-        height: 20px;
-        border-radius: 4px;
-        background-color: rgba(255, 255, 255, 0.14);
-        color: #FFFFFF;
-        font-size: 0.75rem;
-        font-weight: 700;
-      }
-    }
-
-    &--muted {
-      font-size: 0.875rem;
-      color: #A1A1AA;
-      font-weight: 600;
+    svg {
+      color: #0F766E;
     }
   }
 }
 
 // ====================================================
-// 3. BUILDING BLOCKS BENTO GRID
+// 3. BENTO GRID: BUILT FOR DAILY CLINICAL OPERATIONS
 // ====================================================
-.velt-bento {
-  padding: 4rem 1.5rem 5rem;
-  background-color: #050507;
+.clinical-bento {
+  padding: 4.5rem 1.5rem;
+  background-color: #F7F9F8;
 
   &__container {
-    max-width: 1040px;
+    max-width: 1080px;
     margin: 0 auto;
-  }
-
-  &__header {
-    text-align: center;
-    margin-bottom: 3.5rem;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1.25rem;
-  }
-
-  &__title {
-    font-family: $font-heading;
-    font-size: 2.5rem;
-    font-weight: 700;
-    line-height: 1.15;
-    letter-spacing: -0.035em;
-    color: #FFFFFF;
-    margin: 0;
-
-    @include mobile {
-      font-size: 1.75rem;
-    }
-  }
-
-  &__pill {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.35rem 1rem;
-    border-radius: 9999px;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #60A5FA;
-    background-color: rgba(37, 99, 235, 0.08);
-    border: 1px solid rgba(59, 130, 246, 0.35);
   }
 
   &__grid {
     display: grid;
     grid-template-columns: repeat(2, 1fr);
-    gap: 1.25rem;
+    gap: 1.5rem;
 
-    @include mobile {
+    @include tablet {
       grid-template-columns: 1fr;
     }
   }
 }
 
-.velt-card {
-  background-color: #090A0F;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 20px;
-  padding: 2rem;
+.clinical-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 18px;
+  padding: 1.75rem;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  min-height: 360px;
-  transition: border-color 0.25s ease, transform 0.25s ease;
+  gap: 1.5rem;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.16);
+    border-color: #B9C8C3;
+    box-shadow: 0 8px 28px -4px rgba(15, 23, 42, 0.07);
   }
 
   &--wide {
     grid-column: span 2;
-    min-height: 340px;
 
-    @include mobile {
+    @include tablet {
       grid-column: span 1;
     }
   }
 
   &__visual {
-    flex: 1;
+    background-color: #F7F9F8;
+    border: 1px solid #E6ECEA;
+    border-radius: 14px;
+    padding: 1.25rem;
     display: flex;
-    align-items: center;
+    flex-direction: column;
+    gap: 1rem;
+    min-height: 220px;
     justify-content: center;
-    position: relative;
-    min-height: 190px;
-    margin-bottom: 1.5rem;
 
-    &--huddle {
-      flex-direction: column;
-      gap: 1.75rem;
+    &--handoff {
+      padding: 2rem 1.5rem;
+      min-height: 190px;
     }
   }
 
   &__body {
-    text-align: left;
-
     h3 {
-      margin: 0 0 0.5rem;
       font-family: $font-heading;
-      font-size: 1.0625rem;
-      font-weight: 600;
-      color: #FFFFFF;
-      letter-spacing: -0.015em;
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #0F172A;
+      margin: 0 0 0.45rem;
     }
 
     p {
       margin: 0;
       font-size: 0.875rem;
-      line-height: 1.55;
-      color: #71717A;
-      max-width: 460px;
+      line-height: 1.6;
+      color: #475569;
     }
   }
 }
 
-// Card 1 Visual: Toggle & Mini Cursors
-.velt-toggle {
-  width: 76px;
-  height: 40px;
+// Card 1: Queue Switcher & Token Rows
+.queue-switcher {
+  display: inline-flex;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 10px;
+  padding: 3px;
+  align-self: flex-start;
+
+  &__btn {
+    padding: 0.4rem 0.9rem;
+    border-radius: 7px;
+    border: none;
+    background: transparent;
+    font-size: 0.78125rem;
+    font-weight: 600;
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+
+    &--active {
+      background-color: #0F766E;
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(15, 118, 110, 0.2);
+    }
+  }
+}
+
+.mini-token-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+}
+
+.mini-token-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.65rem 0.85rem;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 10px;
+
+  &__info {
+    flex: 1;
+    min-width: 0;
+
+    strong {
+      display: block;
+      font-size: 0.8125rem;
+      font-weight: 600;
+      color: #0F172A;
+    }
+
+    span {
+      display: block;
+      font-size: 0.71875rem;
+      color: #64748B;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+  }
+}
+
+// Card 2: Mobile Patient View 4-Stage Stepper
+.mobile-tracker-preview {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 14px;
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.35rem;
+
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    .mono-label {
+      display: block;
+      font-family: $font-mono;
+      font-size: 0.6875rem;
+      font-weight: 600;
+      color: #0F766E;
+      margin-bottom: 2px;
+    }
+
+    strong {
+      font-size: 0.9375rem;
+      color: #0F172A;
+    }
+  }
+}
+
+.eta-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-family: $font-mono;
+  font-size: 0.71875rem;
+  font-weight: 600;
+  padding: 0.3rem 0.65rem;
   border-radius: 9999px;
-  background-color: #18181B;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  padding: 4px;
-  cursor: pointer;
-  position: relative;
-  transition: all 0.25s ease;
-
-  &__knob {
-    display: block;
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    background-color: #52525B;
-    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), background-color 0.25s ease;
-  }
-
-  &--on {
-    background-color: rgba(255, 255, 255, 0.08);
-    border-color: rgba(255, 255, 255, 0.28);
-
-    .velt-toggle__knob {
-      transform: translateX(36px);
-      background-color: #FFFFFF;
-    }
-  }
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  color: #0F766E;
 }
 
-.velt-mini-cursor {
-  position: absolute;
+.clinical-stepper {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.25rem;
+}
+
+.stepper-item {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.3rem;
-  pointer-events: none;
+  text-align: center;
+  gap: 0.45rem;
+  flex: 1;
 
-  &--left {
-    left: 24%;
-    bottom: 22%;
-  }
-
-  &--right {
-    right: 24%;
-    bottom: 28%;
-  }
-
-  &__tag {
-    padding: 0.22rem 0.65rem;
-    border-radius: 9999px;
-    background-color: #E4E4E7;
-    color: #050507;
+  span:last-child {
     font-size: 0.6875rem;
     font-weight: 600;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+    color: #64748B;
+    line-height: 1.25;
   }
-}
 
-// Card 2 Visual: Inner Viewport Frame
-.velt-inner-frame {
-  width: 100%;
-  max-width: 380px;
-  height: 175px;
-  border-radius: 14px;
-  background-color: #050507;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
-.velt-avatar-ring {
-  width: 56px;
-  height: 56px;
-  border-radius: 50%;
-  padding: 2px;
-  border: 2px solid rgba(255, 255, 255, 0.85);
-  box-shadow: 0 0 24px rgba(255, 255, 255, 0.12);
-
-  img {
-    width: 100%;
-    height: 100%;
+  .stepper-node {
+    width: 14px;
+    height: 14px;
     border-radius: 50%;
-    object-fit: cover;
-    filter: grayscale(100%);
-  }
-}
-
-.velt-inner-cursor {
-  position: absolute;
-  opacity: 0.75;
-
-  &--top {
-    top: 22%;
-    left: 36%;
+    background-color: #FFFFFF;
+    border: 2px solid #CBD5E1;
   }
 
-  &--bottom {
-    bottom: 20%;
-    right: 20%;
-  }
-}
-
-// Card 3 Visual: Huddle Control Pill & Avatars
-.velt-huddle-bar {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.4rem 0.75rem;
-  background-color: #111218;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 9999px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
-
-  &__dot {
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background-color: #22C55E;
+  &--done {
+    span:last-child {
+      color: #0F172A;
+    }
+    .stepper-node {
+      background-color: #0F766E;
+      border-color: #0F766E;
+    }
   }
 
-  &__icon {
-    color: #A1A1AA;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0.2rem;
-  }
-
-  &__pill {
-    padding: 0.2rem 0.65rem;
-    border-radius: 9999px;
-    background-color: rgba(255, 255, 255, 0.1);
-    color: #FFFFFF;
-    font-size: 0.6875rem;
-    font-weight: 600;
-  }
-}
-
-.velt-huddle-avatars {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 1.25rem;
-  flex-wrap: wrap;
-}
-
-.velt-huddle-avatar {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  padding: 2px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  opacity: 0.7;
-  transition: all 0.2s ease;
-
-  img {
-    width: 100%;
-    height: 100%;
-    border-radius: 50%;
-    object-fit: cover;
-    filter: grayscale(100%);
-  }
-
-  &--featured {
-    width: 88px;
-    height: 88px;
-    padding: 3px;
-    opacity: 1;
-    border: 2px solid #FFFFFF;
-    box-shadow: 0 0 32px rgba(255, 255, 255, 0.14);
-
-    img {
-      filter: grayscale(35%);
+  &--active {
+    span:last-child {
+      color: #0F766E;
+    }
+    .stepper-node {
+      background-color: #F0FDFA;
+      border: 2.5px solid #0F766E;
+      box-shadow: 0 0 0 4px rgba(15, 118, 110, 0.14);
     }
   }
 }
 
+.stepper-line {
+  flex: 0.6;
+  height: 2px;
+  background-color: #E2E8F0;
+  margin-top: 6px;
+
+  &--done {
+    background-color: #0F766E;
+  }
+}
+
+// Card 3: Connected Role Handoff Diagram
+.handoff-diagram {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  width: 100%;
+
+  @include mobile {
+    flex-direction: column;
+  }
+}
+
+.handoff-node {
+  flex: 1;
+  max-width: 240px;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 12px;
+  padding: 1.15rem 1rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+
+  &--primary {
+    border-color: #0F766E;
+    background-color: #F0FDFA;
+  }
+
+  &__icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
+    color: #0F766E;
+    @include flex-center;
+    margin-bottom: 0.25rem;
+  }
+
+  strong {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: #0F172A;
+  }
+
+  .mono-meta {
+    font-family: $font-mono;
+    font-size: 0.6875rem;
+    color: #475569;
+  }
+}
+
+.handoff-connector {
+  width: 90px;
+  flex-shrink: 0;
+
+  @include mobile {
+    transform: rotate(90deg);
+    width: 48px;
+    margin: 0.25rem 0;
+  }
+
+  svg {
+    width: 100%;
+    height: 24px;
+    overflow: visible;
+  }
+}
+
+.pulse-orb {
+  animation: pulseSlide 2.6s linear infinite;
+
+  &--delayed {
+    animation-delay: 1.3s;
+  }
+}
+
+@keyframes pulseSlide {
+  0% {
+    transform: translateX(0px);
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(120px);
+    opacity: 0;
+  }
+}
+
 // ====================================================
-// 4. WORKFLOW STEPS SECTION
+// 4. 5-STEP PORCELAIN WORKFLOW
 // ====================================================
-.velt-workflow {
-  padding: 4rem 1.5rem 5rem;
-  background-color: #050507;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
+.clinical-workflow {
+  padding: 4.5rem 1.5rem;
+  background-color: #F7F9F8;
+  border-top: 1px solid #E6ECEA;
 
   &__container {
-    max-width: 1120px;
+    max-width: 1140px;
     margin: 0 auto;
   }
 }
 
-.steps-flow-grid {
+.workflow-cards-grid {
   display: grid;
   grid-template-columns: repeat(5, 1fr);
   gap: 1rem;
@@ -615,156 +826,181 @@
   }
 }
 
-.step-card-dark {
-  background-color: #090A0F;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 16px;
-  padding: 1.5rem;
-  transition: border-color 0.2s ease;
+.workflow-porcelain-card {
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 14px;
+  padding: 1.4rem;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  transition: border-color 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: #0F766E;
+    transform: translateY(-2px);
   }
 
-  &__num {
+  &__top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.35rem;
+  }
+
+  .workflow-index {
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #22D3EE;
-    margin-bottom: 0.75rem;
+    color: #0F766E;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+  }
+
+  .workflow-icon-box {
+    width: 36px;
+    height: 36px;
+    border-radius: 9px;
+    background-color: #F7F9F8;
+    border: 1px solid #E6ECEA;
+    @include flex-center;
   }
 
   h4 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #FFFFFF;
+    margin: 0;
+    font-family: $font-heading;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: #0F172A;
+    letter-spacing: -0.015em;
   }
 
   p {
     margin: 0;
     font-size: 0.8125rem;
     line-height: 1.55;
-    color: #71717A;
+    color: #475569;
   }
 }
 
 // ====================================================
-// 5. NEWSLETTER SECTION
+// 5. FINAL CTA / BRIEFING NEWSLETTER
 // ====================================================
-.marketing-newsletter {
-  padding: 5rem 1.5rem;
-  background-color: #050507;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  text-align: center;
-  position: relative;
+.clinical-cta-section {
+  padding: 4rem 1.5rem 5rem;
+  background-color: #F7F9F8;
+}
 
-  &__container {
-    max-width: 680px;
-    margin: 0 auto;
-    position: relative;
-    z-index: 2;
+.clinical-cta-card {
+  max-width: 820px;
+  margin: 0 auto;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 20px;
+  padding: 3.25rem 2.5rem;
+  text-align: center;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+
+  @include mobile {
+    padding: 2.25rem 1.25rem;
   }
 
-  .newsletter-title {
+  h2 {
     font-family: $font-heading;
     font-size: 2rem;
     font-weight: 700;
-    letter-spacing: -0.03em;
-    color: #FFFFFF;
-    margin: 0 0 0.75rem;
+    letter-spacing: -0.025em;
+    color: #0F172A;
+    margin: 1rem 0 0.75rem;
+
+    @include mobile {
+      font-size: 1.55rem;
+    }
   }
 
-  .newsletter-subtitle {
+  p {
     font-size: 0.9375rem;
-    color: #71717A;
-    margin: 0 0 2rem;
+    color: #475569;
+    max-width: 520px;
+    margin: 0 auto 2rem;
     line-height: 1.6;
   }
+}
 
-  .newsletter-input-group {
-    display: flex;
-    gap: 0.75rem;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
+.clinical-newsletter-form {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+}
 
-    .input-field {
-      position: relative;
-      flex: 1;
-      min-width: 200px;
+.clinical-input-wrap {
+  position: relative;
+  flex: 1;
+  min-width: 210px;
 
-      .input-icon {
-        position: absolute;
-        left: 0.875rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #71717A;
-      }
-
-      input {
-        width: 100%;
-        padding: 0.75rem 1rem 0.75rem 2.5rem;
-        background-color: #090A0F;
-        border: 1px solid rgba(255, 255, 255, 0.12);
-        border-radius: 10px;
-        color: #FFFFFF;
-        font-size: 0.875rem;
-
-        &:focus {
-          outline: none;
-          border-color: rgba(255, 255, 255, 0.35);
-        }
-      }
-    }
-
-    .newsletter-submit-btn {
-      background-color: #FFFFFF;
-      color: #050507;
-      border: none;
-      border-radius: 10px;
-      padding: 0.75rem 1.5rem;
-      font-size: 0.875rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background-color 0.15s ease;
-
-      &:hover {
-        background-color: #E4E4E7;
-      }
-    }
+  .input-icon {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #64748B;
   }
 
-  .newsletter-success {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 1.5rem;
-    background-color: rgba(34, 211, 238, 0.08);
-    border: 1px solid rgba(34, 211, 238, 0.25);
-    border-radius: 12px;
-    text-align: left;
+  input {
+    width: 100%;
+    padding: 0.78rem 1rem 0.78rem 2.5rem;
+    background-color: #F7F9F8;
+    border: 1px solid #DCE4E1;
+    border-radius: 10px;
+    color: #0F172A;
+    font-size: 0.875rem;
 
-    strong {
-      display: block;
-      color: #FFFFFF;
-      font-size: 0.9375rem;
+    &::placeholder {
+      color: #64748B;
     }
 
-    p {
-      margin: 0;
-      font-size: 0.8125rem;
-      color: #A1A1AA;
+    &:focus {
+      outline: none;
+      border-color: #0F766E;
+      background-color: #FFFFFF;
     }
   }
 }
 
+.clinical-newsletter-success {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background-color: #F0FDFA;
+  border: 1px solid #CCFBF1;
+  border-radius: 12px;
+  text-align: left;
+
+  strong {
+    display: block;
+    color: #0F172A;
+    font-size: 0.9375rem;
+  }
+
+  span {
+    display: block;
+    font-size: 0.8125rem;
+    color: #475569;
+  }
+}
+
 // ====================================================
-// 6. SHARED MARKETING SUBPAGE STYLES (Dark Theme)
+// 6. SHARED MARKETING SUBPAGE STYLES (Clinical Alabaster)
 // ====================================================
 .marketing-section {
-  padding: 5rem 1.5rem;
-  background-color: #050507;
+  padding: 4.5rem 1.5rem;
+  background-color: #F7F9F8;
 
   &__container {
     max-width: 1120px;
@@ -775,38 +1011,39 @@
 .section-header {
   text-align: center;
   max-width: 680px;
-  margin: 0 auto 3.5rem;
+  margin: 0 auto 3.25rem;
 
   &__tag {
     display: inline-block;
     padding: 0.3rem 0.9rem;
     border-radius: 9999px;
+    font-family: $font-mono;
     font-size: 0.6875rem;
     font-weight: 600;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #60A5FA;
-    background-color: rgba(37, 99, 235, 0.08);
-    border: 1px solid rgba(59, 130, 246, 0.3);
+    color: #0F766E;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
     margin-bottom: 1rem;
   }
 
   h2 {
     font-family: $font-heading;
-    font-size: 2.5rem;
+    font-size: 2.35rem;
     font-weight: 700;
-    letter-spacing: -0.035em;
-    color: #FFFFFF;
+    letter-spacing: -0.025em;
+    color: #0F172A;
     margin: 0 0 0.75rem;
 
     @include mobile {
-      font-size: 1.85rem;
+      font-size: 1.8rem;
     }
   }
 
   p {
     font-size: 1rem;
-    color: #71717A;
+    color: #475569;
     line-height: 1.6;
     margin: 0;
   }
@@ -822,39 +1059,42 @@
 .feature-card,
 .problem-card,
 .step-card {
-  background-color: #090A0F;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  border-radius: 18px;
+  background-color: #FFFFFF;
+  border: 1px solid #DCE4E1;
+  border-radius: 16px;
   padding: 1.75rem;
-  transition: border-color 0.2s ease;
+  box-shadow: 0 4px 20px -2px rgba(15, 23, 42, 0.04);
+  transition: border-color 0.2s ease, transform 0.2s ease;
 
   &:hover {
-    border-color: rgba(255, 255, 255, 0.18);
+    border-color: #0F766E;
+    transform: translateY(-2px);
   }
 
   &__icon {
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background-color: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    color: #FFFFFF;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
+    color: #0F766E;
     @include flex-center;
     margin-bottom: 1.25rem;
   }
 
   h4 {
     margin: 0 0 0.5rem;
+    font-family: $font-heading;
     font-size: 1.0625rem;
-    font-weight: 600;
-    color: #FFFFFF;
+    font-weight: 700;
+    color: #0F172A;
   }
 
   p {
     margin: 0;
     font-size: 0.875rem;
     line-height: 1.6;
-    color: #71717A;
+    color: #475569;
   }
 }
 
@@ -863,7 +1103,7 @@
     font-family: $font-mono;
     font-size: 0.75rem;
     font-weight: 700;
-    color: #22D3EE;
+    color: #0F766E;
     margin-bottom: 0.75rem;
   }
 }

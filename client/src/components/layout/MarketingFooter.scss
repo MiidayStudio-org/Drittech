@@ -2,11 +2,10 @@
 @use '../../styles/abstracts/mixins' as *;
 
 .marketing-footer {
-  background-color: #050507;
+  background-color: #FFFFFF;
   padding: 0;
   position: relative;
-  overflow: hidden;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid #DCE4E1;
 
   &__container {
     max-width: 1200px;
@@ -49,136 +48,111 @@
   }
 
   &__logo-icon {
-    width: 30px;
-    height: 30px;
-    border-radius: 8px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(255, 255, 255, 0.12);
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
     @include flex-center;
-
-    svg {
-      color: #FFFFFF;
-      stroke-width: 2.2;
-    }
   }
 
   &__logo-text {
     font-family: $font-heading;
     font-size: 1.2rem;
     font-weight: 700;
-    color: #FFFFFF;
+    color: #0F172A;
     letter-spacing: -0.025em;
   }
 
   &__tagline {
     font-size: 0.875rem;
-    color: #71717A;
+    color: #475569;
     line-height: 1.6;
     max-width: 340px;
+    margin: 0;
   }
 
-  &__trust-badge {
+  &__status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.35rem 0.85rem;
-    background-color: rgba(255, 255, 255, 0.03);
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    border-radius: $radius-full;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: #A1A1AA;
+    gap: 0.55rem;
+    padding: 0.45rem 0.9rem;
+    background-color: #F0FDFA;
+    border: 1px solid #CCFBF1;
+    border-radius: 9999px;
+    font-family: $font-mono;
+    font-size: 0.71875rem;
+    font-weight: 600;
+    color: #0F766E;
     width: fit-content;
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: #15803D;
+      box-shadow: 0 0 0 3px rgba(21, 128, 61, 0.16);
+    }
   }
 
   &__column {
     h4 {
-      color: #FFFFFF;
+      color: #0F172A;
       font-size: 0.75rem;
-      font-weight: 600;
+      font-weight: 700;
       text-transform: uppercase;
       letter-spacing: 0.06em;
-      margin-bottom: 1.25rem;
+      margin: 0 0 1.15rem;
     }
 
     ul {
       display: flex;
       flex-direction: column;
-      gap: 0.7rem;
+      gap: 0.65rem;
+      list-style: none;
+      padding: 0;
+      margin: 0;
 
       li a {
-        color: #71717A;
+        color: #475569;
         font-size: 0.875rem;
-        transition: color $transition-fast;
+        transition: color 0.15s ease;
         text-decoration: none;
 
         &:hover {
-          color: #FFFFFF;
+          color: #0F766E;
         }
       }
     }
   }
 
   &__bottom {
-    padding-top: 2rem;
-    border-top: 1px solid rgba(255, 255, 255, 0.06);
+    padding-top: 1.75rem;
+    border-top: 1px solid #E6ECEA;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 1.25rem;
+    gap: 1rem;
     font-size: 0.8125rem;
-    color: #52525B;
+    color: #475569;
+
+    p {
+      margin: 0;
+    }
 
     @include tablet {
       flex-direction: column;
-      align-items: center;
-      text-align: center;
+      align-items: flex-start;
     }
   }
 
-  &__platforms {
-    display: flex;
-    flex-wrap: wrap;
+  &__compliance {
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
-    gap: 0.4rem;
-
-    .platform-pill {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      font-size: 0.71875rem;
-      font-weight: 500;
-      color: #A1A1AA;
-      background-color: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.08);
-      border-radius: 9999px;
-      padding: 0.25rem 0.7rem;
-      transition: all 0.2s ease;
-
-      &:hover {
-        background-color: rgba(255, 255, 255, 0.08);
-        color: #FFFFFF;
-        border-color: rgba(255, 255, 255, 0.18);
-      }
-
-      .platform-dot {
-        width: 5px;
-        height: 5px;
-        border-radius: 50%;
-        background-color: #22D3EE;
-      }
-    }
-  }
-
-  &__legal-note {
+    gap: 0.45rem;
+    font-family: $font-mono;
     font-size: 0.75rem;
-    color: #52525B;
-    max-width: 480px;
-
-    @include tablet {
-      text-align: center;
-    }
+    color: #475569;
   }
 }
