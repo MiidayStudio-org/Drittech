@@ -887,6 +887,99 @@ const kioskSelfCheckIn = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/v1/appointments/doctor-delay
+ * Broadcast "Running Late" / "Emergency Delay", shift remaining slots today, update TV & notify patients
+ */
+const broadcastDoctorDelay = async (req, res, next) => {
+  try {
+    const clinicId = req.user.clinicId || req.body.clinicId;
+    const { delayMinutes = 15, reason = 'Emergency consultation delay' } = req.body;
+
+    let doctor = null;
+    if (req.body.doctorId) {
+      doctor = await Doctor.findById(req.body.doctorId).populate('userId', 'name');
+    } else {
+      doctor = await Doctor.findOne({ userId: req.user.id }).populate('userId', 'name');
+    }
+
+    if (!doctor) {
+      return res.status(404).json({ success: false, message: 'Doctor profile not found' });
+    }
+
+    const now = new Date();
+    const endOfToday = new Date();
+    endOfToday.setUTCHours(23, 59, 59, 999);
+
+    const remainingAppointments = await Appointment.find({
+      clinicId,
+      doctorId: doctor._id,
+      status: { $in: ['confirmed', 'scheduled', 'pending'] },
+      startTime: { $gte: now, $lte: endOfToday },
+    }).populate('patientId');
+
+    const shiftMs = Number(delayMinutes) * 60 * 1000;
+    for (const apt of remainingAppointments) {
+      if (apt.startTime) {
+        apt.startTime = new Date(apt.startTime.getTime() + shiftMs);
+        if (apt.endTime) apt.endTime = new Date(apt.endTime.getTime() + shiftMs);
+        const hh = String(apt.startTime.getUTCHours()).padStart(2, '0');
+        const mm = String(apt.startTime.getUTCMinutes()).padStart(2, '0');
+        apt.slotTime = `${hh}:${mm}`;
+        await apt.save();
+      }
+
+      if (apt.patientId) {
+        sendNotification({
+          clinicId,
+          patientId: apt.patientId._id,
+          userId: apt.patientId.userId || null,
+          type: 'appointment_reminder',
+          title: `Schedule Update: Dr. ${doctor.userId?.name || 'Physician'} Running ${delayMinutes}m Late`,
+          message: `Your appointment has been shifted by ${delayMinutes} minutes to ${apt.slotTime} (${reason}).`,
+          idempotencyKey: `delay_${apt._id}_${delayMinutes}_${new Date().toISOString().slice(0, 13)}`,
+          recipientEmail: apt.patientId.email || null,
+          recipientPhone: apt.patientId.phone || null,
+        }).catch(() => {});
+      }
+    }
+
+    try {
+      const io = getIO();
+      io.to(`clinic:${clinicId}`).emit('tv:delay-banner', {
+        doctorId: doctor._id,
+        doctorName: doctor.userId?.name ? `Dr. ${doctor.userId.name}` : 'Attending Physician',
+        delayMinutes: Number(delayMinutes),
+        reason,
+        updatedAt: new Date().toISOString(),
+      });
+      io.to(`clinic:${clinicId}`).emit('appointment:updated', { doctorId: doctor._id });
+    } catch (e) {}
+
+    logAudit({
+      clinicId,
+      userId: req.user.id,
+      userRole: req.user.role,
+      action: 'DOCTOR_RUNNING_LATE_BROADCAST',
+      resourceType: 'Doctor',
+      resourceId: doctor._id.toString(),
+      details: { delayMinutes, reason, affectedCount: remainingAppointments.length },
+      req,
+    });
+
+    res.json({
+      success: true,
+      message: `Broadcasted ${delayMinutes}m delay. ${remainingAppointments.length} remaining appointment(s) shifted.`,
+      data: {
+        delayMinutes: Number(delayMinutes),
+        affectedAppointments: remainingAppointments.length,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAppointments,
   getAppointmentById,
@@ -897,4 +990,5 @@ module.exports = {
   checkInAppointment,
   markNoShow,
   kioskSelfCheckIn,
+  broadcastDoctorDelay,
 };

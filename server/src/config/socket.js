@@ -1,6 +1,7 @@
 const { Server } = require('socket.io');
 const jwt = require('jsonwebtoken');
 const env = require('./env');
+const { attachRedisAdapter } = require('./redis');
 
 let io = null;
 
@@ -11,6 +12,8 @@ const initSocket = (server) => {
       credentials: true,
     },
   });
+
+  attachRedisAdapter(io);
 
   io.use((socket, next) => {
     // Check if token is passed via auth or cookie

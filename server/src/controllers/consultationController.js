@@ -167,6 +167,84 @@ const routeToLab = async (req, res, next) => {
   }
 };
 
+const downloadRxPdf = async (req, res, next) => {
+  try {
+    const consultation = await Consultation.findById(req.params.id)
+      .populate('patientId', 'fullName patientIdentifier age gender phone')
+      .populate({ path: 'doctorId', populate: { path: 'userId', select: 'name' } })
+      .populate('clinicId', 'name address phone');
+
+    if (!consultation) {
+      return res.status(404).json({ success: false, message: 'Consultation not found' });
+    }
+
+    const esc = (s) =>
+      String(s || '')
+        .replace(/\\/g, '\\\\')
+        .replace(/\(/g, '\\(')
+        .replace(/\)/g, '\\)')
+        .replace(/[^\x20-\x7E]/g, ' ');
+
+    const lines = [
+      `${consultation.clinicId?.name || 'Drittech Health Clinic'}`,
+      `CLINICAL PRESCRIPTION (Rx)   |   Date: ${new Date(consultation.createdAt).toISOString().split('T')[0]}`,
+      `--------------------------------------------------------------------------`,
+      `Patient: ${consultation.patientId?.fullName || 'Patient'} (${consultation.patientId?.patientIdentifier || 'N/A'})`,
+      `Age/Gender: ${consultation.patientId?.age || '-'} / ${consultation.patientId?.gender || '-'}`,
+      `Physician: Dr. ${consultation.doctorId?.userId?.name || 'Attending Physician'}`,
+      `Diagnosis: ${consultation.diagnosis || consultation.chiefComplaint || 'Clinical Assessment'}`,
+      `--------------------------------------------------------------------------`,
+      `PRESCRIBED MEDICATIONS:`,
+    ];
+
+    (consultation.prescriptions || []).forEach((rx, idx) => {
+      if (rx.medicationName) {
+        lines.push(`${idx + 1}. ${rx.medicationName} - ${rx.dosage || ''} | ${rx.frequency || ''} | ${rx.duration || ''}`);
+      }
+    });
+
+    if (consultation.treatmentPlan) {
+      lines.push(`--------------------------------------------------------------------------`);
+      lines.push(`Instructions: ${consultation.treatmentPlan}`);
+    }
+    lines.push(`--------------------------------------------------------------------------`);
+    lines.push(`Digitally signed via Drittech Clinical Workspace.`);
+
+    let stream = 'BT\n/F1 10 Tf\n48 760 Td\n14 TL\n';
+    lines.forEach((line, idx) => {
+      stream += idx === 0 ? `(${esc(line)}) Tj\n` : `T* (${esc(line)}) Tj\n`;
+    });
+    stream += 'ET';
+
+    const objects = [
+      '1 0 obj\n<< /Type /Catalog /Pages 2 0 R >>\nendobj\n',
+      '2 0 obj\n<< /Type /Pages /Kids [3 0 R] /Count 1 >>\nendobj\n',
+      '3 0 obj\n<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Contents 4 0 R /Resources << /Font << /F1 5 0 R >> >> >>\nendobj\n',
+      `4 0 obj\n<< /Length ${Buffer.byteLength(stream, 'utf8')} >>\nstream\n${stream}\nendstream\nendobj\n`,
+      '5 0 obj\n<< /Type /Font /Subtype /Type1 /BaseFont /Courier >>\nendobj\n',
+    ];
+
+    let pdf = '%PDF-1.4\n';
+    const offsets = [0];
+    for (const obj of objects) {
+      offsets.push(Buffer.byteLength(pdf, 'utf8'));
+      pdf += obj;
+    }
+    const xrefOffset = Buffer.byteLength(pdf, 'utf8');
+    pdf += `xref\n0 ${objects.length + 1}\n0000000000 65535 f \n`;
+    for (let i = 1; i < offsets.length; i++) {
+      pdf += `${String(offsets[i]).padStart(10, '0')} 00000 n \n`;
+    }
+    pdf += `trailer\n<< /Size ${objects.length + 1} /Root 1 0 R >>\nstartxref\n${xrefOffset}\n%%EOF`;
+
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `attachment; filename="Rx-${consultation._id}.pdf"`);
+    res.send(Buffer.from(pdf, 'utf8'));
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getConsultations,
   startConsultation,
@@ -174,4 +252,5 @@ module.exports = {
   updateDraft,
   complete,
   routeToLab,
+  downloadRxPdf,
 };

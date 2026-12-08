@@ -256,6 +256,34 @@ const bumpParentConsultationQueueOnReportReady = async (order, req = null) => {
 };
 
 /**
+ * Lab Technician 1-click sign-off for AI plain-language summary
+ */
+const signOffReportSummary = async (reportId, req = null) => {
+  const report = await LabReport.findById(reportId);
+  if (!report) {
+    throw new Error('Lab report not found');
+  }
+
+  report.aiSummary.status = 'available';
+  report.aiSummary.signedOffBy = req?.user?.id || null;
+  report.aiSummary.signedOffAt = new Date();
+  await report.save();
+
+  logAudit({
+    clinicId: report.clinicId,
+    userId: req?.user?.id,
+    userRole: req?.user?.role || 'lab_technician',
+    action: 'LAB_AI_SUMMARY_SIGNED_OFF',
+    resourceType: 'LabReport',
+    resourceId: report._id.toString(),
+    details: { reportNumber: report.reportNumber },
+    req,
+  });
+
+  return report;
+};
+
+/**
  * Generate secure signed download link for patient or doctor
  */
 const getSecureDownloadUrl = (report, user) => {
@@ -267,6 +295,7 @@ module.exports = {
   updateOrderStatus,
   createLabReport,
   publishLabReport,
+  signOffReportSummary,
   getSecureDownloadUrl,
   bumpParentConsultationQueueOnReportReady,
 };

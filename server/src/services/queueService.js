@@ -416,6 +416,8 @@ const overrideQueuePriority = async ({ entryId, priority, req = null }) => {
     throw new Error('Queue entry not found');
   }
 
+  const previousPriority = entry.priority;
+  const previousWeight = entry.priorityWeight;
   const normalizedPriority = normalizePriority(priority);
   entry.priority = normalizedPriority;
   entry.priorityWeight = getPriorityWeight(normalizedPriority);
@@ -438,6 +440,8 @@ const overrideQueuePriority = async ({ entryId, priority, req = null }) => {
     action: 'QUEUE_PRIORITY_OVERRIDE',
     resourceType: 'QueueEntry',
     resourceId: entry._id.toString(),
+    before: { priority: previousPriority, priorityWeight: previousWeight },
+    after: { priority: normalizedPriority, priorityWeight: entry.priorityWeight },
     details: { priority: normalizedPriority, tokenNumber: entry.tokenNumber },
     req,
   });

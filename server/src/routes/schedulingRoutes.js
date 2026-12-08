@@ -9,6 +9,8 @@ router.use(authenticate);
 // Availability & Calendar
 router.get('/availability', schedulingController.getAvailabilityHandler);
 router.get('/calendar-summary', schedulingController.getCalendarSummaryHandler);
+router.post('/slot-lock', schedulingController.acquireSlotHold);
+router.delete('/slot-lock', schedulingController.releaseSlotHold);
 
 // Appointment Types
 router.get('/types', schedulingController.getAppointmentTypes);

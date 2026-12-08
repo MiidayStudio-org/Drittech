@@ -83,10 +83,26 @@ const labReportSchema = new mongoose.Schema(
     aiSummary: {
       status: {
         type: String,
-        enum: ['not_generated', 'processing', 'available', 'failed'],
+        enum: ['not_generated', 'processing', 'awaiting_signoff', 'available', 'failed'],
         default: 'not_generated',
       },
       bullets: [String],
+      structuredFindings: [
+        {
+          parameter: String,
+          value: String,
+          unit: String,
+          referenceRange: String,
+          deterministicFlag: String,
+          _id: false,
+        },
+      ],
+      signedOffBy: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'User',
+        default: null,
+      },
+      signedOffAt: Date,
       disclaimer: {
         type: String,
         default: 'This plain-language summary is an automated overview for patient convenience. Please consult your physician to interpret your clinical results.',

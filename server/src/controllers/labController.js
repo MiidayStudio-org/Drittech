@@ -7,8 +7,10 @@ const {
   updateOrderStatus,
   createLabReport,
   publishLabReport,
+  signOffReportSummary,
   getSecureDownloadUrl,
 } = require('../services/labService');
+const { evaluateDeterministicFlag } = require('../services/reportSummarizer');
 const { verifySignedDownloadToken, uploadsDir } = require('../config/storage');
 
 const getLabOrders = async (req, res, next) => {
@@ -201,9 +203,22 @@ const getPatientPortalReports = async (req, res, next) => {
       .populate({ path: 'doctorId', populate: { path: 'userId', select: 'name' } })
       .populate('labOrderId', 'testType category');
 
+    // Guardrail: Hide unapproved AI summary bullets from patient until technician sign-off
+    const sanitized = reports.map((r) => {
+      const obj = r.toObject();
+      if (obj.aiSummary && obj.aiSummary.status !== 'available') {
+        obj.aiSummary = {
+          status: obj.aiSummary.status,
+          bullets: [],
+          disclaimer: 'Plain-language summary is awaiting laboratory technician sign-off.',
+        };
+      }
+      return obj;
+    });
+
     res.json({
       success: true,
-      data: reports,
+      data: sanitized,
     });
   } catch (error) {
     next(error);
@@ -288,6 +303,81 @@ const downloadReportFile = async (req, res, next) => {
   }
 };
 
+const signOffSummary = async (req, res, next) => {
+  try {
+    const report = await signOffReportSummary(req.params.id, req);
+    res.json({
+      success: true,
+      message: 'AI summary approved and signed off for patient visibility',
+      data: report,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+/**
+ * Parse HL7 v2 (OBX segments) or CSV analyzer export into structured LabReport results
+ */
+const parseAnalyzerImport = async (req, res, next) => {
+  try {
+    const { rawContent = '', format = 'auto' } = req.body;
+    if (!rawContent || !String(rawContent).trim()) {
+      return res.status(400).json({ success: false, message: 'rawContent is required' });
+    }
+
+    const lines = String(rawContent)
+      .split(/\r?\n/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    const parsed = [];
+    const isHl7 = format === 'hl7' || lines.some((l) => l.startsWith('MSH|') || l.startsWith('OBX|'));
+
+    if (isHl7) {
+      lines
+        .filter((l) => l.startsWith('OBX|'))
+        .forEach((line) => {
+          const fields = line.split('|');
+          const idPart = (fields[3] || '').split('^');
+          const parameter = idPart[1] || idPart[0] || 'Analyte';
+          const value = fields[5] || '';
+          const unit = fields[6] || '';
+          const referenceRange = fields[7] || '';
+          const rawFlag = (fields[8] || '').toUpperCase();
+          const mappedFlag =
+            rawFlag === 'H' ? 'HIGH' : rawFlag === 'L' ? 'LOW' : rawFlag === 'HH' || rawFlag === 'LL' ? 'CRITICAL' : 'NORMAL';
+          const flag = evaluateDeterministicFlag(value, referenceRange, mappedFlag);
+          if (parameter && value) {
+            parsed.push({ parameter, value, unit, referenceRange, flag });
+          }
+        });
+    } else {
+      // CSV format: parameter,value,unit,referenceRange,flag(optional)
+      lines.forEach((line, idx) => {
+        if (idx === 0 && line.toLowerCase().startsWith('parameter')) return;
+        const cols = line.split(',').map((c) => c.trim());
+        if (cols.length >= 2) {
+          const parameter = cols[0];
+          const value = cols[1];
+          const unit = cols[2] || '';
+          const referenceRange = cols[3] || '';
+          const flag = evaluateDeterministicFlag(value, referenceRange, (cols[4] || 'NORMAL').toUpperCase());
+          parsed.push({ parameter, value, unit, referenceRange, flag });
+        }
+      });
+    }
+
+    res.json({
+      success: true,
+      format: isHl7 ? 'hl7' : 'csv',
+      data: parsed,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getLabOrders,
   createLabOrder,
@@ -295,6 +385,8 @@ module.exports = {
   uploadReport,
   getReports,
   publish,
+  signOffSummary,
+  parseAnalyzerImport,
   getPatientPortalReports,
   getPatientReportById,
   getReportDownloadLink,

@@ -12,6 +12,7 @@ const Appointment = require('../models/Appointment');
 const Doctor = require('../models/Doctor');
 const { logAudit } = require('../services/auditService');
 const { getIO } = require('../config/socket');
+const { acquireSlotLock, releaseSlotLock } = require('../config/redis');
 
 /**
  * GET /api/v1/scheduling/availability
@@ -435,6 +436,38 @@ const getSchedulingAnalytics = async (req, res, next) => {
   }
 };
 
+const acquireSlotHold = async (req, res, next) => {
+  try {
+    const { doctorId, date, slotTime } = req.body;
+    if (!doctorId || !date || !slotTime) {
+      return res.status(400).json({ success: false, message: 'doctorId, date, and slotTime are required' });
+    }
+    const lockKey = `slot:${doctorId}:${date}:${slotTime}`;
+    const result = await acquireSlotLock(lockKey, req.user.id, 180000);
+    if (!result.acquired) {
+      return res.status(409).json({
+        success: false,
+        message: 'This slot is temporarily held by another user.',
+        expiresAt: result.expiresAt,
+      });
+    }
+    res.json({ success: true, lockKey, expiresAt: result.expiresAt });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const releaseSlotHold = async (req, res, next) => {
+  try {
+    const { doctorId, date, slotTime } = req.body;
+    const lockKey = `slot:${doctorId}:${date}:${slotTime}`;
+    await releaseSlotLock(lockKey, req.user.id);
+    res.json({ success: true });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAvailabilityHandler,
   getCalendarSummaryHandler,
@@ -449,4 +482,6 @@ module.exports = {
   getPolicyHandler,
   updatePolicyHandler,
   getSchedulingAnalytics,
+  acquireSlotHold,
+  releaseSlotHold,
 };

@@ -91,6 +91,9 @@ const saveConsultationDraft = async (consultationId, data, req = null) => {
     'followUpNotes',
   ];
 
+  const prevPrescriptions = JSON.stringify(consultation.prescriptions || []);
+  const beforeSnapshot = { prescriptions: consultation.prescriptions };
+
   allowedFields.forEach((field) => {
     if (data[field] !== undefined) {
       consultation[field] = data[field];
@@ -98,6 +101,21 @@ const saveConsultationDraft = async (consultationId, data, req = null) => {
   });
 
   await consultation.save();
+
+  if (data.prescriptions !== undefined && JSON.stringify(consultation.prescriptions || []) !== prevPrescriptions) {
+    logAudit({
+      clinicId: consultation.clinicId,
+      userId: req?.user?.id,
+      userRole: req?.user?.role || 'doctor',
+      action: 'PRESCRIPTION_UPDATED',
+      resourceType: 'Consultation',
+      resourceId: consultation._id.toString(),
+      before: beforeSnapshot,
+      after: { prescriptions: consultation.prescriptions },
+      req,
+    });
+  }
+
   return consultation;
 };
 

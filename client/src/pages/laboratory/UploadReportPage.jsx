@@ -15,6 +15,7 @@ import { Button } from '../../components/ui/Button';
 import { Input } from '../../components/ui/Input';
 import { Select } from '../../components/ui/Select';
 import { reportService } from '../../services/reportService';
+import apiClient from '../../services/apiClient';
 import './Lab.scss';
 
 export const UploadReportPage = () => {
@@ -32,6 +33,29 @@ export const UploadReportPage = () => {
   ]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [rawAnalyzerText, setRawAnalyzerText] = useState('');
+  const [parsingImport, setParsingImport] = useState(false);
+
+  const handleParseAnalyzerImport = async () => {
+    if (!rawAnalyzerText.trim()) return;
+    try {
+      setParsingImport(true);
+      setError('');
+      const res = await apiClient.post('/lab/reports/parse', {
+        rawContent: rawAnalyzerText,
+        format: 'auto',
+      });
+      if (res.success && res.data?.length > 0) {
+        setParameters(res.data);
+      } else {
+        setError('Could not extract structured parameters from analyzer text.');
+      }
+    } catch (err) {
+      setError(err.message || 'Analyzer parse failed');
+    } finally {
+      setParsingImport(false);
+    }
+  };
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -154,6 +178,30 @@ export const UploadReportPage = () => {
                 </option>
               ))}
             </select>
+          </div>
+
+          {/* HL7 / CSV Analyzer Auto-Ingestion */}
+          <div style={{ padding: '1rem', backgroundColor: '#171B29', border: '1px solid #1E2538', borderRadius: '10px' }}>
+            <div className="flex items-center justify-between mb-2">
+              <strong style={{ fontSize: '0.875rem' }}>HL7 v2 / CSV Analyzer Auto-Import</strong>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                loading={parsingImport}
+                onClick={handleParseAnalyzerImport}
+              >
+                Parse &amp; Auto-Fill Parameters
+              </Button>
+            </div>
+            <textarea
+              className="cf-input"
+              rows={3}
+              placeholder={'Paste HL7 OBX lines (e.g. OBX|1|NM|4548-4^Hemoglobin A1c||7.4|%|4.0 - 5.6|H) or CSV rows (Parameter,Value,Unit,Range)'}
+              value={rawAnalyzerText}
+              onChange={(e) => setRawAnalyzerText(e.target.value)}
+              style={{ height: 'auto', padding: '0.65rem', fontSize: '0.78rem', fontFamily: 'monospace' }}
+            />
           </div>
 
           {/* File Upload Dropzone */}

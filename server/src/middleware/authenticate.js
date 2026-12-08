@@ -18,6 +18,12 @@ const authenticate = async (req, res, next) => {
     }
 
     const decoded = jwt.verify(token, env.JWT_ACCESS_SECRET);
+    if (decoded.scope === 'tv_display_readonly') {
+      return res.status(403).json({
+        success: false,
+        message: 'Forbidden: Scoped TV display tokens cannot access patient or clinical APIs.',
+      });
+    }
     const user = await User.findById(decoded.id).select('+password');
 
     if (!user || !user.isActive) {

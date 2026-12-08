@@ -2,6 +2,7 @@ const cron = require('node-cron');
 const Appointment = require('../models/Appointment');
 const ClinicSchedulingPolicy = require('../models/ClinicSchedulingPolicy');
 const { sendNotification } = require('./notificationService');
+const { processOutboxBatch } = require('./outboxService');
 const { logAudit } = require('./auditService');
 const { getIO } = require('../config/socket');
 
@@ -120,6 +121,11 @@ const initCronJobs = () => {
   // Run reminder check every hour
   cron.schedule('0 * * * *', () => {
     sendUpcomingAppointmentReminders();
+  });
+
+  // Process persistent notification outbox every minute
+  cron.schedule('* * * * *', () => {
+    processOutboxBatch();
   });
 
   console.log('⏰ Scheduling background cron jobs initialized (No-show watcher & 24h reminders)');

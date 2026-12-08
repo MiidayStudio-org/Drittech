@@ -2,6 +2,7 @@ const Notification = require('../models/Notification');
 const env = require('../config/env');
 const { getIO } = require('../config/socket');
 const nodemailer = require('nodemailer');
+const { enqueueOutboxNotification } = require('./outboxService');
 
 // Optional Email Transporter
 let emailTransporter = null;
@@ -132,6 +133,18 @@ const sendNotification = async ({
       metadata,
       idempotencyKey,
     });
+
+    // Persist to durable Outbox for reliable WhatsApp/SMS delivery with retry backoff
+    if (recipientPhone) {
+      enqueueOutboxNotification({
+        clinicId,
+        channel: 'whatsapp',
+        recipient: recipientPhone,
+        subject: title,
+        body: message,
+        idempotencyKey: idempotencyKey ? `outbox_wa_${idempotencyKey}` : null,
+      }).catch(() => {});
+    }
 
     // Real-time WebSocket emission
     try {

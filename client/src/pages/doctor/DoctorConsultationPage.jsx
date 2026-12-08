@@ -191,6 +191,69 @@ export const DoctorConsultationPage = () => {
     }
   };
 
+  // Clinical SOAP templates
+  const applySoapTemplate = (templateKey) => {
+    const templates = {
+      general_opd: {
+        chiefComplaint: chiefComplaint || 'S: Fever, fatigue, and mild cough x 3 days.',
+        clinicalExamination: 'O: Alert, oriented. Lungs clear to auscultation bilaterally. Oropharynx mildly erythematous.',
+        assessment: 'A: Acute viral upper respiratory infection. Rule out secondary bacterial pharyngitis.',
+        treatmentPlan: 'P: Supportive hydration, antipyretics PRN, return if symptoms worsen after 72h.',
+      },
+      cardiology: {
+        chiefComplaint: chiefComplaint || 'S: Intermittent exertional chest tightness and mild palpitations.',
+        clinicalExamination: 'O: Regular rate and rhythm, S1/S2 normal, no murmurs or peripheral edema.',
+        assessment: 'A: Stable angina vs. benign palpitations; evaluate lipid & ECG baseline.',
+        treatmentPlan: 'P: Order 12-lead ECG & Lipid Profile. Avoid strenuous exertion pending review.',
+      },
+      pediatrics: {
+        chiefComplaint: chiefComplaint || 'S: Mild rash and low-grade fever since yesterday.',
+        clinicalExamination: 'O: Active, well-hydrated child. Maculopapular rash on trunk, TM intact.',
+        assessment: 'A: Benign pediatric viral exanthem.',
+        treatmentPlan: 'P: Weight-based antipyretic, oral fluids, monitor for lethargy.',
+      },
+    };
+    const tpl = templates[templateKey];
+    if (!tpl) return;
+    setChiefComplaint(tpl.chiefComplaint);
+    setClinicalExamination(tpl.clinicalExamination);
+    setAssessment(tpl.assessment);
+    setTreatmentPlan(tpl.treatmentPlan);
+  };
+
+  // Detect abnormal vital signs
+  const vitalAlerts = [];
+  if (vitals.bloodPressure && vitals.bloodPressure.includes('/')) {
+    const [sys, dia] = vitals.bloodPressure.split('/').map(Number);
+    if (sys >= 140 || dia >= 90) vitalAlerts.push(`Hypertensive BP (${vitals.bloodPressure})`);
+  }
+  if (Number(vitals.heartRate) > 100 || (Number(vitals.heartRate) > 0 && Number(vitals.heartRate) < 55)) {
+    vitalAlerts.push(`Abnormal HR (${vitals.heartRate} bpm)`);
+  }
+  if (Number(vitals.temperature) >= 100.4) {
+    vitalAlerts.push(`Febrile Temp (${vitals.temperature}°F)`);
+  }
+  if (Number(vitals.oxygenSaturation) > 0 && Number(vitals.oxygenSaturation) < 95) {
+    vitalAlerts.push(`Low SpO2 (${vitals.oxygenSaturation}%)`);
+  }
+
+  // Detect drug-allergy conflicts
+  const allergyConflicts = [];
+  const patientAllergies = (patient?.allergies || []).map((a) => a.toLowerCase());
+  prescriptions.forEach((rx) => {
+    const med = (rx.medicationName || '').toLowerCase();
+    if (!med) return;
+    patientAllergies.forEach((allergy) => {
+      const isPenicillinCross =
+        allergy.includes('penicillin') && (med.includes('amoxicillin') || med.includes('ampicillin') || med.includes('penicillin'));
+      const isSulfaCross = allergy.includes('sulfa') && med.includes('sulfa');
+      const isDirectMatch = med.includes(allergy) || allergy.includes(med);
+      if (isPenicillinCross || isSulfaCross || isDirectMatch) {
+        allergyConflicts.push(`"${rx.medicationName}" conflicts with recorded allergy "${allergy}"`);
+      }
+    });
+  });
+
   if (loading) {
     return <div className="p-8 text-center text-muted">Loading clinical consultation workspace...</div>;
   }
@@ -222,6 +285,17 @@ export const DoctorConsultationPage = () => {
           >
             {saveStatus === 'saved' ? '✓ Draft autosaved' : saveStatus === 'pending' ? 'Saving changes...' : 'Save error'}
           </span>
+
+          <a
+            href={`${import.meta.env.VITE_API_BASE_URL || '/api/v1'}/consultations/${consultationId}/rx-pdf`}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{ textDecoration: 'none' }}
+          >
+            <Button variant="outline" icon={FileText}>
+              Print Rx PDF
+            </Button>
+          </a>
 
           <Button
             variant="outline"
@@ -294,10 +368,30 @@ export const DoctorConsultationPage = () => {
 
           {/* Vitals History / Triage Box */}
           <div className="card" style={{ padding: '1.25rem' }}>
-            <div className="flex items-center gap-2 mb-3">
-              <Activity size={16} color="#0F766E" />
-              <h5 style={{ margin: 0, fontSize: '0.875rem' }}>Current Visit Vitals</h5>
+            <div className="flex items-center justify-between mb-3">
+              <div className="flex items-center gap-2">
+                <Activity size={16} color="#0F766E" />
+                <h5 style={{ margin: 0, fontSize: '0.875rem' }}>Current Visit Vitals</h5>
+              </div>
+              <select
+                onChange={(e) => {
+                  if (e.target.value) applySoapTemplate(e.target.value);
+                }}
+                defaultValue=""
+                style={{ fontSize: '0.75rem', padding: '0.25rem 0.45rem', backgroundColor: '#171B29', color: '#FFFFFF', border: '1px solid #1E2538', borderRadius: '6px' }}
+                aria-label="Apply SOAP clinical template"
+              >
+                <option value="">SOAP Template...</option>
+                <option value="general_opd">General OPD SOAP</option>
+                <option value="cardiology">Cardiology Eval</option>
+                <option value="pediatrics">Pediatrics Checkup</option>
+              </select>
             </div>
+            {vitalAlerts.length > 0 && (
+              <div style={{ padding: '0.5rem 0.75rem', marginBottom: '0.75rem', backgroundColor: 'rgba(239, 68, 68, 0.12)', border: '1px solid rgba(239, 68, 68, 0.35)', borderRadius: '8px', color: '#F87171', fontSize: '0.75rem', fontWeight: 600 }}>
+                ⚠ Abnormal Vitals: {vitalAlerts.join(' • ')}
+              </div>
+            )}
             <div className="vitals-grid">
               <div className="vital-box">
                 <label>Blood Pressure</label>
@@ -501,10 +595,29 @@ export const DoctorConsultationPage = () => {
               </Button>
             </div>
 
+            {allergyConflicts.length > 0 && (
+              <div style={{ padding: '0.65rem 0.9rem', marginBottom: '0.85rem', backgroundColor: 'rgba(239, 68, 68, 0.14)', border: '1px solid rgba(239, 68, 68, 0.4)', borderRadius: '8px', color: '#F87171', fontSize: '0.8125rem', fontWeight: 600 }}>
+                Allergy Conflict Detected: {allergyConflicts.join(' | ')}
+              </div>
+            )}
+
+            <datalist id="drug-formulary">
+              <option value="Amoxicillin 500mg" />
+              <option value="Azithromycin 500mg" />
+              <option value="Paracetamol 650mg" />
+              <option value="Metformin 500mg" />
+              <option value="Atorvastatin 20mg" />
+              <option value="Amlodipine 5mg" />
+              <option value="Cefixime 200mg" />
+              <option value="Ibuprofen 400mg" />
+              <option value="Pantoprazole 40mg" />
+            </datalist>
+
             {prescriptions.map((rx, idx) => (
               <div key={idx} className="prescription-row">
                 <input
                   type="text"
+                  list="drug-formulary"
                   className="cf-input"
                   placeholder="Medication name (e.g. Amoxicillin 500mg)"
                   value={rx.medicationName}

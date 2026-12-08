@@ -60,5 +60,15 @@ router.post(
   authorize(['super_admin', 'clinic_admin', 'lab_technician']),
   labController.publish
 );
+router.post(
+  '/lab/reports/:id/sign-off',
+  authorize(['super_admin', 'clinic_admin', 'lab_technician']),
+  labController.signOffSummary
+);
+router.post(
+  '/lab/reports/parse',
+  authorize(['super_admin', 'clinic_admin', 'lab_technician']),
+  labController.parseAnalyzerImport
+);
 
 module.exports = router;

@@ -100,6 +100,21 @@ export const DoctorConsolePage = () => {
     }
   };
 
+  const handleBroadcastDelay = async (delayMinutes, reason) => {
+    try {
+      const res = await apiClient.post('/appointments/doctor-delay', {
+        delayMinutes,
+        reason,
+      });
+      if (res.success) {
+        setCallMessage(res.message);
+        setTimeout(() => setCallMessage(''), 5000);
+      }
+    } catch (err) {
+      alert(err.message || 'Failed to broadcast delay');
+    }
+  };
+
   return (
     <div className="doctor-console">
       {/* Top Action Header: Big "Call Next Patient" Action */}
@@ -111,7 +126,24 @@ export const DoctorConsolePage = () => {
           </p>
         </div>
 
-        <div className="doctor-call-banner__action">
+        <div className="doctor-call-banner__action" style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap', alignItems: 'center' }}>
+          <Button
+            size="sm"
+            variant="outline"
+            icon={Clock}
+            onClick={() => handleBroadcastDelay(15, 'Running 15 minutes behind schedule')}
+          >
+            Running 15m Late
+          </Button>
+          <Button
+            size="sm"
+            variant="outline"
+            icon={AlertCircle}
+            onClick={() => handleBroadcastDelay(30, 'Emergency clinical delay')}
+            style={{ color: '#FBBF24', borderColor: 'rgba(245, 158, 11, 0.35)' }}
+          >
+            Emergency 30m Delay
+          </Button>
           <Button
             size="lg"
             variant="primary"

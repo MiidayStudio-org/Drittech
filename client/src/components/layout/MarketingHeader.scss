@@ -5,42 +5,40 @@
   position: sticky;
   top: 0;
   z-index: 50;
-  background-color: rgba(247, 249, 248, 0.88);
+  background-color: rgba(223, 226, 232, 0.88);
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
-  border-bottom: 1px solid #DCE4E1;
   width: 100%;
 
   &__container {
-    max-width: 1200px;
+    max-width: 1160px;
     margin: 0 auto;
-    padding: 0.95rem 2rem;
+    padding: 1.15rem 2rem;
     display: flex;
     align-items: center;
     justify-content: space-between;
 
     @include mobile {
-      padding: 0.875rem 1.25rem;
+      padding: 0.95rem 1.25rem;
     }
   }
 
   &__logo {
     display: flex;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.55rem;
     text-decoration: none;
   }
 
   &__logo-icon {
-    width: 32px;
-    height: 32px;
-    border-radius: 9px;
-    background-color: #F0FDFA;
-    border: 1px solid #CCFBF1;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background-color: #141518;
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #0F766E;
+    color: #FFFFFF;
 
     svg {
       display: block;
@@ -49,16 +47,16 @@
 
   &__logo-text {
     font-family: $font-heading;
-    font-size: 1.1875rem;
+    font-size: 1.0625rem;
     font-weight: 700;
-    color: #0F172A;
+    color: #141518;
     letter-spacing: -0.025em;
   }
 
   &__nav {
     display: flex;
     align-items: center;
-    gap: 2rem;
+    gap: 1.75rem;
 
     @include tablet {
       display: none;
@@ -66,18 +64,18 @@
   }
 
   &__link {
-    font-size: 0.875rem;
+    font-size: 0.8125rem;
     font-weight: 500;
-    color: #475569;
+    color: #6B7280;
     text-decoration: none;
     transition: color 0.15s ease;
 
     &:hover {
-      color: #0F766E;
+      color: #141518;
     }
 
     &--active {
-      color: #0F172A;
+      color: #141518;
       font-weight: 600;
     }
   }
@@ -85,45 +83,45 @@
   &__actions {
     display: flex;
     align-items: center;
-    gap: 0.75rem;
+    gap: 0.6rem;
 
     @include tablet {
       display: none;
     }
 
     .btn-signin {
-      color: #0F172A;
+      color: #141518;
       font-size: 0.8125rem;
       font-weight: 600;
-      padding: 0.5rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #CBD5E1;
+      padding: 0.45rem 0.95rem;
+      border-radius: 9999px;
+      border: 1px solid rgba(20, 21, 24, 0.12);
       background-color: #FFFFFF;
       text-decoration: none;
+      transition: all 0.15s ease;
 
       &:hover {
-        border-color: #0F766E;
-        color: #0F766E;
-        background-color: #F0FDFA;
+        border-color: #005FF9;
+        color: #005FF9;
       }
     }
 
     .btn-getstarted {
-      background-color: #0F766E;
+      background-color: #005FF9;
       color: #FFFFFF;
       font-size: 0.8125rem;
       font-weight: 600;
-      padding: 0.525rem 1.15rem;
-      border-radius: 8px;
+      padding: 0.48rem 1.05rem;
+      border-radius: 9999px;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
-      gap: 0.4rem;
-      border: 1px solid #0F766E;
+      gap: 0.35rem;
+      border: 1px solid #005FF9;
+      transition: background-color 0.15s ease;
 
       &:hover {
-        background-color: #115E59;
-        border-color: #115E59;
+        background-color: #004ED1;
       }
     }
   }
@@ -131,10 +129,10 @@
   &__mobile-toggle {
     display: none;
     background: #FFFFFF;
-    border: 1px solid #DCE4E1;
-    border-radius: 8px;
-    color: #0F172A;
-    padding: 0.35rem;
+    border: 1px solid rgba(20, 21, 24, 0.12);
+    border-radius: 9999px;
+    color: #141518;
+    padding: 0.4rem;
     cursor: pointer;
 
     @include tablet {
@@ -149,7 +147,7 @@
     flex-direction: column;
     padding: 1rem 1.5rem 1.5rem;
     background-color: #FFFFFF;
-    border-top: 1px solid #DCE4E1;
+    border-top: 1px solid rgba(20, 21, 24, 0.08);
     gap: 0.75rem;
 
     @include tablet {
@@ -160,13 +158,13 @@
   &__mobile-link {
     font-size: 0.9375rem;
     font-weight: 500;
-    color: #475569;
+    color: #4B5563;
     text-decoration: none;
     padding: 0.5rem 0;
-    border-bottom: 1px solid #F1F5F9;
+    border-bottom: 1px solid #F3F4F6;
 
     &:hover {
-      color: #0F766E;
+      color: #005FF9;
     }
   }
 

@@ -43,8 +43,47 @@ const verifySignedDownloadToken = (token) => {
   }
 };
 
+/**
+ * Generate an AWS S3 / Cloudflare R2 SigV4 pre-signed GET URL when STORAGE_PROVIDER is 's3' or 'r2'
+ */
+const generateS3PresignedUrl = (objectKey, expiresInSeconds = 900) => {
+  if (!env.S3_BUCKET || !env.S3_ACCESS_KEY_ID || !env.S3_SECRET_ACCESS_KEY) {
+    return null;
+  }
+
+  const endpoint = env.S3_ENDPOINT || `https://${env.S3_BUCKET}.s3.${env.S3_REGION}.amazonaws.com`;
+  const host = new URL(endpoint).host;
+  const now = new Date();
+  const amzDate = now.toISOString().replace(/[:-]|\.\d{3}/g, '');
+  const dateStamp = amzDate.slice(0, 8);
+  const credentialScope = `${dateStamp}/${env.S3_REGION}/s3/aws4_request`;
+  const encodedKey = encodeURIComponent(objectKey).replace(/%2F/g, '/');
+
+  const queryParams = new URLSearchParams({
+    'X-Amz-Algorithm': 'AWS4-HMAC-SHA256',
+    'X-Amz-Credential': `${env.S3_ACCESS_KEY_ID}/${credentialScope}`,
+    'X-Amz-Date': amzDate,
+    'X-Amz-Expires': String(expiresInSeconds),
+    'X-Amz-SignedHeaders': 'host',
+  }).toString();
+
+  const canonicalRequest = `GET\n/${encodedKey}\n${queryParams}\nhost:${host}\n\nhost\nUNSIGNED-PAYLOAD`;
+  const hashCanonical = crypto.createHash('sha256').update(canonicalRequest).digest('hex');
+  const stringToSign = `AWS4-HMAC-SHA256\n${amzDate}\n${credentialScope}\n${hashCanonical}`;
+
+  const hmac = (key, data) => crypto.createHmac('sha256', key).update(data).digest();
+  const kDate = hmac(`AWS4${env.S3_SECRET_ACCESS_KEY}`, dateStamp);
+  const kRegion = hmac(kDate, env.S3_REGION);
+  const kService = hmac(kRegion, 's3');
+  const kSigning = hmac(kService, 'aws4_request');
+  const signature = crypto.createHmac('sha256', kSigning).update(stringToSign).digest('hex');
+
+  return `${endpoint}/${encodedKey}?${queryParams}&X-Amz-Signature=${signature}`;
+};
+
 module.exports = {
   uploadsDir,
   generateSignedDownloadToken,
   verifySignedDownloadToken,
+  generateS3PresignedUrl,
 };

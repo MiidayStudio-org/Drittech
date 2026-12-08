@@ -4,6 +4,7 @@ import { Button } from '../../components/ui/Button';
 import { Badge } from '../../components/ui/Badge';
 import { Modal } from '../../components/ui/Modal';
 import { reportService } from '../../services/reportService';
+import apiClient from '../../services/apiClient';
 import './Lab.scss';
 
 export const LabReportsPage = () => {
@@ -84,7 +85,23 @@ export const LabReportsPage = () => {
                     <td><strong>{r.title}</strong></td>
                     <td>{new Date(r.testDate).toLocaleDateString()}</td>
                     <td>
-                      {r.aiSummary?.bullets?.length > 0 ? (
+                      {r.aiSummary?.status === 'awaiting_signoff' ? (
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          icon={Sparkles}
+                          onClick={async () => {
+                            try {
+                              await apiClient.post(`/lab/reports/${r._id}/sign-off`);
+                              fetchReports();
+                            } catch (err) {
+                              alert(err.message || 'Sign-off failed');
+                            }
+                          }}
+                        >
+                          1-Click Sign-Off
+                        </Button>
+                      ) : r.aiSummary?.bullets?.length > 0 ? (
                         <button
                           className="demo-account-btn"
                           onClick={() => setSelectedReport(r)}

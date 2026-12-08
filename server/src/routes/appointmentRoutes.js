@@ -62,4 +62,11 @@ router.post(
   appointmentController.markNoShow
 );
 
+// Doctor running late broadcast
+router.post(
+  '/doctor-delay',
+  authorize(['super_admin', 'clinic_admin', 'doctor']),
+  appointmentController.broadcastDoctorDelay
+);
+
 module.exports = router;

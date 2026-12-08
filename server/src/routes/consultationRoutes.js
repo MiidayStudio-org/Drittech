@@ -15,5 +15,6 @@ router.get('/:id', consultationController.getConsultationById);
 router.patch('/:id', consultationController.updateDraft);
 router.post('/:id/complete', consultationController.complete);
 router.post('/:id/route-lab', consultationController.routeToLab);
+router.get('/:id/rx-pdf', consultationController.downloadRxPdf);
 
 module.exports = router;

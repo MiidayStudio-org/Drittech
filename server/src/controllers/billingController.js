@@ -260,6 +260,7 @@ const waiveInvoice = async (req, res, next) => {
       return res.status(404).json({ success: false, message: 'Invoice not found' });
     }
 
+    const beforeState = { status: invoice.status, paymentMethod: invoice.paymentMethod };
     invoice.status = 'waived';
     invoice.paymentMethod = 'waived';
     invoice.waivedBy = req.user.id;
@@ -274,6 +275,8 @@ const waiveInvoice = async (req, res, next) => {
       action: 'INVOICE_WAIVED',
       resourceType: 'Invoice',
       resourceId: invoice._id.toString(),
+      before: beforeState,
+      after: { status: invoice.status, paymentMethod: invoice.paymentMethod, waiveReason: invoice.waiveReason },
       details: { invoiceNumber: invoice.invoiceNumber, reason: invoice.waiveReason },
       req,
     });

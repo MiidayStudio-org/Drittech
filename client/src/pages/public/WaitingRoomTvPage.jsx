@@ -7,11 +7,37 @@ import './WaitingRoomTv.scss';
 
 export const WaitingRoomTvPage = () => {
   const { clinicId = 'all', departmentId = 'all' } = useParams();
-  const { socket } = useSocket();
-  const [data, setData] = useState(null);
+  const { socket, connected } = useSocket();
+  const cacheKey = `drittech_tv_cache_${clinicId}_${departmentId}`;
+
+  const [data, setData] = useState(() => {
+    try {
+      const cached = localStorage.getItem(cacheKey);
+      return cached ? JSON.parse(cached) : null;
+    } catch (e) {
+      return null;
+    }
+  });
   const [loading, setLoading] = useState(true);
   const [audioEnabled, setAudioEnabled] = useState(false);
+  const [isOffline, setIsOffline] = useState(!navigator.onLine);
+  const [delayBanner, setDelayBanner] = useState(null);
   const [time, setTime] = useState(new Date().toLocaleTimeString());
+
+  // Register Service Worker & online/offline listeners for clinic Wi-Fi resilience
+  useEffect(() => {
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('/sw-tv.js').catch(() => {});
+    }
+    const handleOnline = () => setIsOffline(false);
+    const handleOffline = () => setIsOffline(true);
+    window.addEventListener('online', handleOnline);
+    window.addEventListener('offline', handleOffline);
+    return () => {
+      window.removeEventListener('online', handleOnline);
+      window.removeEventListener('offline', handleOffline);
+    };
+  }, []);
 
   // Keep clock updated
   useEffect(() => {
@@ -26,8 +52,13 @@ export const WaitingRoomTvPage = () => {
       const res = await queueService.getDisplayData(clinicId, departmentId);
       if (res.success) {
         setData(res.data);
+        setIsOffline(false);
+        try {
+          localStorage.setItem(cacheKey, JSON.stringify(res.data));
+        } catch (e) {}
       }
     } catch (err) {
+      setIsOffline(true);
       console.error('[TV Display Error]', err);
     } finally {
       setLoading(false);
@@ -53,10 +84,14 @@ export const WaitingRoomTvPage = () => {
       };
       socket.on('queue:patient-called', handleCalled);
       socket.on('queue:updated', fetchData);
+      socket.on('tv:delay-banner', (payload) => {
+        setDelayBanner(payload);
+      });
 
       return () => {
         socket.off('queue:patient-called', handleCalled);
         socket.off('queue:updated', fetchData);
+        socket.off('tv:delay-banner');
       };
     }
   }, [socket, audioEnabled]);
@@ -103,6 +138,21 @@ export const WaitingRoomTvPage = () => {
         </div>
 
         <div className="tv-display__controls">
+          {(isOffline || !connected) && (
+            <span
+              style={{
+                padding: '0.35rem 0.75rem',
+                borderRadius: '9999px',
+                backgroundColor: 'rgba(245, 158, 11, 0.16)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+                color: '#FBBF24',
+                fontSize: '0.75rem',
+                fontWeight: 600,
+              }}
+            >
+              Reconnecting...
+            </span>
+          )}
           <button
             className={`tv-control-btn ${audioEnabled ? 'tv-control-btn--active' : ''}`}
             onClick={() => {
@@ -123,6 +173,29 @@ export const WaitingRoomTvPage = () => {
           <div className="tv-clock">{time}</div>
         </div>
       </header>
+
+      {delayBanner && (
+        <div
+          style={{
+            margin: '0 2rem 1rem',
+            padding: '0.85rem 1.25rem',
+            backgroundColor: 'rgba(245, 158, 11, 0.14)',
+            border: '1px solid rgba(245, 158, 11, 0.35)',
+            borderRadius: '10px',
+            color: '#FBBF24',
+            display: 'flex',
+            alignItems: 'center',
+            gap: '0.75rem',
+            fontSize: '0.95rem',
+            fontWeight: 600,
+          }}
+        >
+          <AlertCircle size={20} />
+          <span>
+            Schedule Notice: {delayBanner.doctorName} is running {delayBanner.delayMinutes} minutes late ({delayBanner.reason}).
+          </span>
+        </div>
+      )}
 
       {/* Main Screen Layout */}
       <main className="tv-display__body">
