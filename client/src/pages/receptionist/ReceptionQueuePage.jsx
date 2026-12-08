@@ -187,9 +187,38 @@ export const ReceptionQueuePage = () => {
                       </div>
                     </td>
                     <td>
-                      <span className={`priority-tag priority-tag--${entry.priority}`}>
-                        {entry.priority}
-                      </span>
+                      {entry.status === 'waiting' ? (
+                        <select
+                          value={entry.priority}
+                          onChange={async (e) => {
+                            try {
+                              await queueService.overridePriority(entry._id, e.target.value);
+                              fetchQueue();
+                            } catch (err) {
+                              alert(err.message || 'Priority override failed');
+                            }
+                          }}
+                          style={{
+                            padding: '0.25rem 0.5rem',
+                            backgroundColor: '#171B29',
+                            border: '1px solid #1E2538',
+                            borderRadius: '6px',
+                            color: entry.priority === 'emergency' ? '#F87171' : entry.priority === 'urgent' ? '#FBBF24' : '#FFFFFF',
+                            fontSize: '0.75rem',
+                            fontWeight: 600,
+                          }}
+                          aria-label="Triage priority override"
+                        >
+                          <option value="normal">Routine</option>
+                          <option value="senior_child">Senior/Child</option>
+                          <option value="urgent">Urgent</option>
+                          <option value="emergency">Emergency</option>
+                        </select>
+                      ) : (
+                        <span className={`priority-tag priority-tag--${entry.priority}`}>
+                          {entry.priority}
+                        </span>
+                      )}
                     </td>
                     <td>
                       <div className="department-cell">

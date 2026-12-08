@@ -5,6 +5,7 @@ const {
   getOrCreateConsultation,
   saveConsultationDraft,
   completeConsultation,
+  routeToLabAndHold,
 } = require('../services/consultationService');
 
 const getConsultations = async (req, res, next) => {
@@ -149,10 +150,28 @@ const complete = async (req, res, next) => {
   }
 };
 
+const routeToLab = async (req, res, next) => {
+  try {
+    const result = await routeToLabAndHold(req.params.id, {
+      targetDepartmentId: req.body.targetDepartmentId,
+      tests: req.body.tests || [],
+      req,
+    });
+    res.json({
+      success: true,
+      message: 'Patient routed to Lab sub-queue and consultation spot held in Pending Lab Review',
+      data: result,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getConsultations,
   startConsultation,
   getConsultationById,
   updateDraft,
   complete,
+  routeToLab,
 };

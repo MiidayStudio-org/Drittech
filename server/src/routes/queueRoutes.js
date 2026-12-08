@@ -41,5 +41,10 @@ router.post(
   authorize(['super_admin', 'clinic_admin', 'doctor']),
   queueController.completePatient
 );
+router.patch(
+  '/:id/priority',
+  authorize(['super_admin', 'clinic_admin', 'receptionist', 'doctor']),
+  queueController.overridePriority
+);
 
 module.exports = router;

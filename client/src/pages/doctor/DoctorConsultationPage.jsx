@@ -30,6 +30,7 @@ export const DoctorConsultationPage = () => {
   const [saving, setSaving] = useState(false);
   const [saveStatus, setSaveStatus] = useState('saved'); // saved | pending | error
   const [completing, setCompleting] = useState(false);
+  const [routingToLab, setRoutingToLab] = useState(false);
 
   // Form State
   const [chiefComplaint, setChiefComplaint] = useState('');
@@ -167,6 +168,29 @@ export const DoctorConsultationPage = () => {
     }
   };
 
+  const handleRouteToLab = async () => {
+    if (!recommendedLabTests || recommendedLabTests.length === 0) {
+      alert('Please add at least one diagnostic test in Section 3 before routing to Lab.');
+      return;
+    }
+    try {
+      setRoutingToLab(true);
+      const res = await apiClient.post(`/consultations/${consultationId}/route-lab`, {
+        tests: recommendedLabTests,
+      });
+      if (res.success) {
+        alert(
+          `Patient routed to Diagnostic Lab (${res.data.labQueueEntry?.tokenNumber || 'Sub-queue'}). Your consultation spot is held in Pending Lab Review.`
+        );
+        navigate('/app/doctor');
+      }
+    } catch (err) {
+      alert(err.message || 'Failed to route patient to Lab');
+    } finally {
+      setRoutingToLab(false);
+    }
+  };
+
   if (loading) {
     return <div className="p-8 text-center text-muted">Loading clinical consultation workspace...</div>;
   }
@@ -198,6 +222,15 @@ export const DoctorConsultationPage = () => {
           >
             {saveStatus === 'saved' ? '✓ Draft autosaved' : saveStatus === 'pending' ? 'Saving changes...' : 'Save error'}
           </span>
+
+          <Button
+            variant="outline"
+            icon={FlaskConical}
+            loading={routingToLab}
+            onClick={handleRouteToLab}
+          >
+            Route to Lab &amp; Hold Spot
+          </Button>
 
           <Button
             variant="primary"

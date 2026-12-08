@@ -1,10 +1,15 @@
 const LabOrder = require('../models/LabOrder');
 const LabReport = require('../models/LabReport');
 const Patient = require('../models/Patient');
+const QueueEntry = require('../models/QueueEntry');
+const Consultation = require('../models/Consultation');
+const Invoice = require('../models/Invoice');
 const { generateReportSummary } = require('./reportSummarizer');
 const { sendNotification } = require('./notificationService');
 const { logAudit } = require('./auditService');
 const { generateSignedDownloadToken } = require('../config/storage');
+const { recalculateQueue, getPriorityWeight } = require('./queueService');
+const { getIO } = require('../config/socket');
 
 /**
  * Update Lab Order Status
@@ -13,6 +18,22 @@ const updateOrderStatus = async ({ orderId, status, technicianId = null, req = n
   const order = await LabOrder.findById(orderId);
   if (!order) {
     throw new Error('Lab Order not found');
+  }
+
+  // Enforce pre-payment billing lock before specimen collection / processing
+  if (['sample_collected', 'processing'].includes(status)) {
+    const unpaidInvoice = await Invoice.findOne({
+      clinicId: order.clinicId,
+      labOrderIds: order._id,
+      status: 'pending',
+    });
+    if (unpaidInvoice) {
+      const err = new Error(
+        `Specimen collection locked: Invoice ${unpaidInvoice.invoiceNumber} must be paid or waived before sample collection.`
+      );
+      err.statusCode = 402;
+      throw err;
+    }
   }
 
   order.status = status;
@@ -89,6 +110,9 @@ const createLabReport = async ({
   order.status = 'awaiting_review';
   await order.save();
 
+  // Auto-bump held consultation back to doctor's priority review queue
+  await bumpParentConsultationQueueOnReportReady(order, req);
+
   logAudit({
     clinicId,
     userId: req?.user?.id,
@@ -155,6 +179,83 @@ const publishLabReport = async (reportId, req = null) => {
 };
 
 /**
+ * Automatically bump a held consultation ("pending_lab_review") back into the doctor's priority review queue
+ */
+const bumpParentConsultationQueueOnReportReady = async (order, req = null) => {
+  try {
+    if (!order || !order.consultationId) return null;
+
+    // Check if any sibling orders for this consultation are still pending
+    const pendingSiblingCount = await LabOrder.countDocuments({
+      consultationId: order.consultationId,
+      status: { $in: ['ordered', 'sample_collected', 'processing'] },
+    });
+
+    if (pendingSiblingCount > 0) {
+      return null;
+    }
+
+    // Complete any Lab sub-queue entry for this consultation
+    const labTransferEntries = await QueueEntry.find({
+      consultationId: order.consultationId,
+      entryType: 'lab_transfer',
+      status: { $in: ['waiting', 'called', 'in_consultation'] },
+    });
+    for (const subEntry of labTransferEntries) {
+      subEntry.status = 'completed';
+      subEntry.completedTime = new Date();
+      await subEntry.save();
+    }
+
+    // Find held doctor queue entry
+    const consultation = await Consultation.findById(order.consultationId).select('queueEntryId');
+    const heldQuery = {
+      status: 'pending_lab_review',
+      $or: [{ consultationId: order.consultationId }],
+    };
+    if (consultation?.queueEntryId) {
+      heldQuery.$or.push({ _id: consultation.queueEntryId });
+    }
+    const heldEntry = await QueueEntry.findOne(heldQuery);
+
+    if (!heldEntry) return null;
+
+    heldEntry.status = 'waiting';
+    heldEntry.priority = 'priority_review';
+    heldEntry.priorityWeight = getPriorityWeight('priority_review');
+    heldEntry.notes = `${heldEntry.notes ? `${heldEntry.notes} | ` : ''}Lab Report Ready - Priority Review`;
+    await heldEntry.save();
+
+    await recalculateQueue(heldEntry.clinicId, heldEntry.departmentId, heldEntry.queueDate);
+
+    try {
+      const io = getIO();
+      io.to(`clinic:${heldEntry.clinicId}`).emit('queue:priority-review', {
+        queueEntryId: heldEntry._id,
+        tokenNumber: heldEntry.tokenNumber,
+        consultationId: order.consultationId,
+      });
+    } catch (e) {}
+
+    logAudit({
+      clinicId: heldEntry.clinicId,
+      userId: req?.user?.id,
+      userRole: req?.user?.role || 'lab_technician',
+      action: 'QUEUE_PRIORITY_REVIEW_RETURN',
+      resourceType: 'QueueEntry',
+      resourceId: heldEntry._id.toString(),
+      details: { tokenNumber: heldEntry.tokenNumber, consultationId: order.consultationId },
+      req,
+    });
+
+    return heldEntry;
+  } catch (err) {
+    console.error('[Lab Routing Bump Error]', err.message);
+    return null;
+  }
+};
+
+/**
  * Generate secure signed download link for patient or doctor
  */
 const getSecureDownloadUrl = (report, user) => {
@@ -167,4 +268,5 @@ module.exports = {
   createLabReport,
   publishLabReport,
   getSecureDownloadUrl,
+  bumpParentConsultationQueueOnReportReady,
 };

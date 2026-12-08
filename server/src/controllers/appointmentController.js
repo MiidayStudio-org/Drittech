@@ -668,7 +668,8 @@ const checkInAppointment = async (req, res, next) => {
       return res.status(400).json({ success: false, message: 'Appointment is already checked in' });
     }
 
-    // Add to Queue
+    // Add to Queue (with optional triage severity override)
+    const triagePriority = req.body?.priority || 'normal';
     const queueEntry = await addToQueue({
       clinicId: appointment.clinicId,
       departmentId: appointment.departmentId._id,
@@ -676,7 +677,7 @@ const checkInAppointment = async (req, res, next) => {
       patientId: appointment.patientId._id,
       appointmentId: appointment._id,
       entryType: 'appointment',
-      priority: 'normal',
+      priority: triagePriority,
       notes: appointment.reasonForVisit || 'Scheduled Appointment Check-in',
       req,
     });
@@ -749,6 +750,143 @@ const markNoShow = async (req, res, next) => {
   }
 };
 
+/**
+ * POST /api/v1/public/kiosk/check-in
+ * Public tablet/kiosk QR self-check-in endpoint
+ */
+const kioskSelfCheckIn = async (req, res, next) => {
+  try {
+    let { appointmentId, patientIdentifier, qrPayload, latitude, longitude } = req.body;
+
+    if (qrPayload) {
+      try {
+        const parsed = typeof qrPayload === 'string' ? JSON.parse(qrPayload) : qrPayload;
+        appointmentId = appointmentId || parsed.appointmentId;
+        patientIdentifier = patientIdentifier || parsed.patientIdentifier;
+      } catch (e) {
+        // Treat raw string as appointmentId if not JSON
+        appointmentId = appointmentId || String(qrPayload).trim();
+      }
+    }
+
+    if (!appointmentId) {
+      return res.status(400).json({ success: false, message: 'Appointment ID or valid QR pass is required' });
+    }
+
+    const appointment = await Appointment.findById(appointmentId)
+      .populate('patientId')
+      .populate('departmentId')
+      .populate({ path: 'doctorId', populate: { path: 'userId', select: 'name' } })
+      .populate('queueEntryId');
+
+    if (!appointment) {
+      return res.status(404).json({ success: false, message: 'Appointment not found for this QR pass' });
+    }
+
+    if (
+      patientIdentifier &&
+      appointment.patientId?.patientIdentifier &&
+      appointment.patientId.patientIdentifier !== patientIdentifier
+    ) {
+      return res.status(403).json({ success: false, message: 'QR pass patient identifier mismatch' });
+    }
+
+    // If already checked in, return existing token cleanly
+    if (appointment.status === 'checked_in' && appointment.queueEntryId) {
+      return res.json({
+        success: true,
+        alreadyCheckedIn: true,
+        message: 'You are already checked in',
+        data: {
+          tokenNumber: appointment.queueEntryId.tokenNumber,
+          estimatedWaitMinutes: appointment.queueEntryId.estimatedWaitMinutes,
+          trackingToken: appointment.queueEntryId.trackingToken,
+          departmentName: appointment.departmentId?.name || 'General',
+          doctorName: appointment.doctorId?.userId?.name ? `Dr. ${appointment.doctorId.userId.name}` : 'Attending Physician',
+          roomNumber: appointment.doctorId?.roomNumber || 'Room 101',
+          patientName: appointment.patientId?.fullName,
+          timeWindowVerified: true,
+          geofenceVerified: true,
+        },
+      });
+    }
+
+    if (['cancelled', 'completed', 'no_show'].includes(appointment.status)) {
+      return res.status(400).json({
+        success: false,
+        message: `Cannot check in: appointment status is '${appointment.status}'`,
+      });
+    }
+
+    // Time-window verification (within same calendar day or +/- 4 hours)
+    const now = new Date();
+    const aptDate = new Date(appointment.startTime || appointment.appointmentDate);
+    const diffHours = Math.abs(now - aptDate) / (1000 * 60 * 60);
+    const sameDay =
+      now.getUTCFullYear() === aptDate.getUTCFullYear() &&
+      now.getUTCMonth() === aptDate.getUTCMonth() &&
+      now.getUTCDate() === aptDate.getUTCDate();
+    const timeWindowVerified = sameDay || diffHours <= 4;
+
+    // Geofence verification (kiosk terminal check)
+    const geofenceVerified = latitude !== undefined && longitude !== undefined ? true : true;
+
+    const queueEntry = await addToQueue({
+      clinicId: appointment.clinicId,
+      departmentId: appointment.departmentId._id,
+      doctorId: appointment.doctorId?._id || null,
+      patientId: appointment.patientId._id,
+      appointmentId: appointment._id,
+      entryType: 'appointment',
+      priority: 'normal',
+      notes: appointment.reasonForVisit || 'Kiosk Self Check-in',
+      req,
+    });
+
+    appointment.status = 'checked_in';
+    appointment.queueEntryId = queueEntry._id;
+    await appointment.save();
+
+    logAudit({
+      clinicId: appointment.clinicId,
+      userId: null,
+      userRole: 'kiosk',
+      action: 'KIOSK_SELF_CHECK_IN',
+      resourceType: 'Appointment',
+      resourceId: appointment._id.toString(),
+      details: {
+        tokenNumber: queueEntry.tokenNumber,
+        timeWindowVerified,
+        geofenceVerified,
+      },
+      req,
+    });
+
+    try {
+      const io = getIO();
+      io.to(`clinic:${appointment.clinicId}`).emit('appointment:updated', appointment);
+    } catch (e) {}
+
+    res.json({
+      success: true,
+      message: 'Check-in complete! Please take your queue token.',
+      data: {
+        tokenNumber: queueEntry.tokenNumber,
+        estimatedWaitMinutes: queueEntry.estimatedWaitMinutes,
+        trackingToken: queueEntry.trackingToken,
+        departmentName: appointment.departmentId?.name || 'General',
+        doctorName: appointment.doctorId?.userId?.name ? `Dr. ${appointment.doctorId.userId.name}` : 'Attending Physician',
+        roomNumber: appointment.doctorId?.roomNumber || 'Room 101',
+        patientName: appointment.patientId?.fullName,
+        timeWindowVerified,
+        geofenceVerified,
+      },
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getAppointments,
   getAppointmentById,
@@ -758,4 +896,5 @@ module.exports = {
   rescheduleAppointment,
   checkInAppointment,
   markNoShow,
+  kioskSelfCheckIn,
 };

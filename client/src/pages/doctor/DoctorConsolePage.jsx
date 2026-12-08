@@ -21,6 +21,7 @@ import './Doctor.scss';
 
 export const DoctorConsolePage = () => {
   const [waitingQueue, setWaitingQueue] = useState([]);
+  const [pendingLabQueue, setPendingLabQueue] = useState([]);
   const [currentConsultation, setCurrentConsultation] = useState(null);
   const [loading, setLoading] = useState(true);
   const [callingNext, setCallingNext] = useState(false);
@@ -31,13 +32,17 @@ export const DoctorConsolePage = () => {
   const fetchDoctorState = async () => {
     try {
       setLoading(true);
-      const [queueRes, consultRes] = await Promise.all([
+      const [queueRes, pendingLabRes, consultRes] = await Promise.all([
         queueService.getQueue({ status: 'waiting' }),
+        queueService.getQueue({ status: 'pending_lab_review' }),
         apiClient.get('/consultations', { params: { status: 'draft' } }),
       ]);
 
       if (queueRes.success) {
         setWaitingQueue(queueRes.data);
+      }
+      if (pendingLabRes.success) {
+        setPendingLabQueue(pendingLabRes.data);
       }
       if (consultRes.success && consultRes.data.length > 0) {
         setCurrentConsultation(consultRes.data[0]);
@@ -59,10 +64,12 @@ export const DoctorConsolePage = () => {
     if (socket) {
       socket.on('queue:updated', fetchDoctorState);
       socket.on('queue:entry-created', fetchDoctorState);
+      socket.on('queue:priority-review', fetchDoctorState);
 
       return () => {
         socket.off('queue:updated', fetchDoctorState);
         socket.off('queue:entry-created', fetchDoctorState);
+        socket.off('queue:priority-review', fetchDoctorState);
       };
     }
   }, [socket]);
@@ -148,6 +155,41 @@ export const DoctorConsolePage = () => {
                 Resume Consultation Notes
               </Button>
             </Link>
+          </div>
+        </div>
+      )}
+
+      {/* Pending Lab Review (Held Spots) */}
+      {pendingLabQueue.length > 0 && (
+        <div className="card" style={{ borderColor: '#1E2538', marginBottom: '1.25rem' }}>
+          <div className="flex items-center justify-between mb-3">
+            <div>
+              <h4 style={{ margin: 0 }}>Pending Lab Review (Held Spots)</h4>
+              <p className="text-muted" style={{ fontSize: '0.8125rem', margin: 0 }}>
+                Automatically promoted to Priority Review once diagnostic reports are uploaded
+              </p>
+            </div>
+            <span className="badge badge--pending">{pendingLabQueue.length} In Lab</span>
+          </div>
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.75rem' }}>
+            {pendingLabQueue.map((entry) => (
+              <div
+                key={entry._id}
+                style={{
+                  padding: '0.65rem 1rem',
+                  backgroundColor: '#171B29',
+                  border: '1px solid #1E2538',
+                  borderRadius: '10px',
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: '0.75rem',
+                }}
+              >
+                <span className="font-mono font-bold" style={{ color: '#FBBF24' }}>{entry.tokenNumber}</span>
+                <strong style={{ fontSize: '0.875rem' }}>{entry.patientId?.fullName}</strong>
+                <span className="badge badge--pending">Pending Lab</span>
+              </div>
+            ))}
           </div>
         </div>
       )}

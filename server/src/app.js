@@ -19,6 +19,7 @@ const analyticsRoutes = require('./routes/analyticsRoutes');
 const adminRoutes = require('./routes/adminRoutes');
 const publicRoutes = require('./routes/publicRoutes');
 const schedulingRoutes = require('./routes/schedulingRoutes');
+const billingRoutes = require('./routes/billingRoutes');
 
 const app = express();
 
@@ -64,6 +65,8 @@ app.get('/api/health', (req, res) => {
 });
 
 // API Routes (v1)
+app.use('/api/v1/public', publicRoutes);
+app.use('/api/v1/billing', billingRoutes);
 app.use('/api/v1/auth', authRoutes);
 app.use('/api/v1/patients', patientRoutes);
 app.use('/api/v1/appointments', appointmentRoutes);
@@ -72,7 +75,6 @@ app.use('/api/v1/consultations', consultationRoutes);
 app.use('/api/v1', labRoutes); // Handles both /api/v1/lab and /api/v1/patient/reports
 app.use('/api/v1/analytics', analyticsRoutes);
 app.use('/api/v1/admin', adminRoutes);
-app.use('/api/v1/public', publicRoutes);
 app.use('/api/v1/scheduling', schedulingRoutes);
 app.use('/api/scheduling', schedulingRoutes);
 

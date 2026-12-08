@@ -25,6 +25,10 @@ export const queueService = {
     return apiClient.post(`/queue/${id}/complete`);
   },
 
+  overridePriority: async (id, priority) => {
+    return apiClient.patch(`/queue/${id}/priority`, { priority });
+  },
+
   trackToken: async (trackingToken) => {
     return apiClient.get(`/queue/track/${trackingToken}`);
   },

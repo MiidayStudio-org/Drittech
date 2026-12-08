@@ -2,7 +2,8 @@ const Consultation = require('../models/Consultation');
 const QueueEntry = require('../models/QueueEntry');
 const LabOrder = require('../models/LabOrder');
 const Doctor = require('../models/Doctor');
-const { updateQueueStatus } = require('./queueService');
+const Department = require('../models/Department');
+const { updateQueueStatus, addToQueue } = require('./queueService');
 const { logAudit } = require('./auditService');
 
 /**
@@ -175,8 +176,112 @@ const completeConsultation = async (consultationId, data, req = null) => {
   return consultation;
 };
 
+/**
+ * Route an active consultation to Lab/Radiology sub-queue while holding the doctor queue spot in pending_lab_review
+ */
+const routeToLabAndHold = async (consultationId, { targetDepartmentId = null, tests = [], req = null }) => {
+  const consultation = await Consultation.findById(consultationId);
+  if (!consultation) {
+    throw new Error('Consultation not found');
+  }
+
+  const effectiveTests = tests.length > 0 ? tests : consultation.recommendedLabTests || [];
+  if (effectiveTests.length === 0) {
+    throw new Error('Please specify at least one diagnostic test to route to Lab/Radiology');
+  }
+
+  consultation.recommendedLabTests = effectiveTests;
+  await consultation.save();
+
+  const createdOrders = [];
+  const baseCount = await LabOrder.countDocuments({ clinicId: consultation.clinicId });
+
+  for (let i = 0; i < effectiveTests.length; i++) {
+    const test = effectiveTests[i];
+    const orderNumber = `ORD-${new Date().getFullYear()}-${String(baseCount + i + 1).padStart(4, '0')}-${Date.now().toString().slice(-3)}`;
+    const order = await LabOrder.create({
+      clinicId: consultation.clinicId,
+      patientId: consultation.patientId,
+      doctorId: consultation.doctorId,
+      consultationId: consultation._id,
+      orderNumber,
+      testType: test.testType || 'Other Diagnostic Test',
+      category: test.category || 'General',
+      urgency: test.urgency || 'routine',
+      clinicalNotes: test.instructions || 'Routed from active consultation',
+      status: 'ordered',
+    });
+    createdOrders.push(order);
+  }
+
+  // Hold the patient's spot in the doctor's queue in pending_lab_review
+  let heldQueueEntry = null;
+  if (consultation.queueEntryId) {
+    await QueueEntry.findByIdAndUpdate(consultation.queueEntryId, {
+      consultationId: consultation._id,
+    });
+    heldQueueEntry = await updateQueueStatus({
+      entryId: consultation.queueEntryId,
+      status: 'pending_lab_review',
+      doctorId: consultation.doctorId,
+      req,
+    });
+  }
+
+  // Resolve target Lab/Radiology department
+  let labDept = null;
+  if (targetDepartmentId) {
+    labDept = await Department.findById(targetDepartmentId);
+  }
+  if (!labDept) {
+    labDept = await Department.findOne({
+      clinicId: consultation.clinicId,
+      $or: [{ code: 'LAB' }, { name: { $regex: /lab|diagnostic|radiology/i } }],
+    });
+  }
+
+  let labQueueEntry = null;
+  if (labDept) {
+    labQueueEntry = await addToQueue({
+      clinicId: consultation.clinicId,
+      departmentId: labDept._id,
+      doctorId: null,
+      patientId: consultation.patientId,
+      appointmentId: consultation.appointmentId,
+      priority: 'normal',
+      entryType: 'lab_transfer',
+      parentQueueEntryId: consultation.queueEntryId,
+      consultationId: consultation._id,
+      notes: `Lab Routing (${createdOrders.map((o) => o.testType).join(', ')})`,
+      req,
+    });
+  }
+
+  logAudit({
+    clinicId: consultation.clinicId,
+    userId: req?.user?.id,
+    userRole: 'doctor',
+    action: 'CONSULTATION_ROUTED_TO_LAB',
+    resourceType: 'Consultation',
+    resourceId: consultation._id.toString(),
+    details: {
+      orderCount: createdOrders.length,
+      labQueueToken: labQueueEntry?.tokenNumber || null,
+    },
+    req,
+  });
+
+  return {
+    consultation,
+    labOrders: createdOrders,
+    heldQueueEntry,
+    labQueueEntry,
+  };
+};
+
 module.exports = {
   getOrCreateConsultation,
   saveConsultationDraft,
   completeConsultation,
+  routeToLabAndHold,
 };

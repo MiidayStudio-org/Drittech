@@ -1,5 +1,5 @@
 const errorHandler = (err, req, res, next) => {
-  const statusCode = res.statusCode !== 200 ? res.statusCode : 500;
+  const statusCode = err.statusCode || (res.statusCode !== 200 ? res.statusCode : 500);
   
   // Clean, sanitized error logging
   if (process.env.NODE_ENV !== 'test') {

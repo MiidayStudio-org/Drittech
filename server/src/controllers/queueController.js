@@ -8,6 +8,7 @@ const {
   callNextPatient,
   updateQueueStatus,
   recalculateQueue,
+  overrideQueuePriority,
 } = require('../services/queueService');
 const { getIO } = require('../config/socket');
 
@@ -25,7 +26,7 @@ const getQueue = async (req, res, next) => {
     if (status) query.status = status;
 
     const entries = await QueueEntry.find(query)
-      .sort({ sequenceNumber: 1 })
+      .sort({ priorityWeight: -1, sequenceNumber: 1 })
       .populate('patientId', 'fullName patientIdentifier phone email gender age bloodGroup')
       .populate('departmentId', 'name code')
       .populate({
@@ -282,6 +283,27 @@ const getDisplayData = async (req, res, next) => {
   }
 };
 
+const overridePriority = async (req, res, next) => {
+  try {
+    const { priority } = req.body;
+    if (!priority) {
+      return res.status(400).json({ success: false, message: 'priority is required' });
+    }
+    const updated = await overrideQueuePriority({
+      entryId: req.params.id,
+      priority,
+      req,
+    });
+    res.json({
+      success: true,
+      message: `Triage priority updated to ${updated.priority}`,
+      data: updated,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getQueue,
   createQueueEntry,
@@ -289,6 +311,7 @@ module.exports = {
   recallPatient,
   skipPatient,
   completePatient,
+  overridePriority,
   trackToken,
   getDisplayData,
 };

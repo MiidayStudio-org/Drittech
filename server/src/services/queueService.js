@@ -37,6 +37,29 @@ const generateTokenNumber = async (clinicId, departmentId, queueDate) => {
 };
 
 /**
+ * Priority weight lookup for deterministic triage ordering
+ */
+const PRIORITY_WEIGHTS = {
+  normal: 1,
+  routine: 1,
+  senior_child: 2,
+  urgent: 3,
+  priority_review: 4,
+  emergency: 5,
+};
+
+const normalizePriority = (priority = 'normal') => {
+  if (!priority) return 'normal';
+  const p = String(priority).toLowerCase();
+  if (p === 'routine') return 'normal';
+  return PRIORITY_WEIGHTS[p] ? p : 'normal';
+};
+
+const getPriorityWeight = (priority = 'normal') => {
+  return PRIORITY_WEIGHTS[normalizePriority(priority)] || 1;
+};
+
+/**
  * Recalculate queue wait estimates and broadcast updates to connected clients
  */
 const recalculateQueue = async (clinicId, departmentId, queueDate) => {
@@ -46,7 +69,7 @@ const recalculateQueue = async (clinicId, departmentId, queueDate) => {
     queueDate,
     status: 'waiting',
   })
-    .sort({ sequenceNumber: 1 })
+    .sort({ priorityWeight: -1, sequenceNumber: 1 })
     .populate('patientId', 'fullName phone email')
     .populate('doctorId', 'userId specialty roomNumber');
 
@@ -109,10 +132,14 @@ const addToQueue = async ({
   appointmentId = null,
   priority = 'normal',
   entryType = 'walk_in',
+  parentQueueEntryId = null,
+  consultationId = null,
   notes = '',
   req = null,
 }) => {
   const queueDate = getTodayDateString();
+  const normalizedPriority = normalizePriority(priority);
+  const priorityWeight = getPriorityWeight(normalizedPriority);
 
   // Generate date-scoped token
   const { tokenNumber, sequenceNumber } = await generateTokenNumber(
@@ -127,6 +154,7 @@ const addToQueue = async ({
     departmentId,
     queueDate,
     status: 'waiting',
+    priorityWeight: { $gte: priorityWeight },
   });
 
   const waitEst = await estimateWaitTime({
@@ -134,7 +162,7 @@ const addToQueue = async ({
     departmentId,
     doctorId,
     patientsAhead: waitingCount,
-    priority,
+    priority: normalizedPriority,
   });
 
   const entry = await QueueEntry.create({
@@ -146,8 +174,11 @@ const addToQueue = async ({
     tokenNumber,
     sequenceNumber,
     queueDate,
-    priority,
+    priority: normalizedPriority,
+    priorityWeight,
     entryType,
+    parentQueueEntryId,
+    consultationId,
     patientsAhead: waitingCount,
     estimatedWaitMinutes: waitEst.estimatedMinutes,
     notes,
@@ -196,6 +227,11 @@ const addToQueue = async ({
     io.to(`department:${clinicId}:${departmentId}`).emit('queue:entry-created', populated);
   } catch (err) {}
 
+  // Recalculate downstream wait times if priority jump occurred
+  if (priorityWeight > 1) {
+    recalculateQueue(clinicId, departmentId, queueDate);
+  }
+
   return populated;
 };
 
@@ -229,7 +265,7 @@ const callNextPatient = async ({ clinicId, departmentId, doctorId, req = null })
         calledTime: new Date(),
       },
     },
-    { sort: { priority: -1, sequenceNumber: 1 }, new: true }
+    { sort: { priorityWeight: -1, sequenceNumber: 1 }, new: true }
   )
     .populate('patientId', 'fullName patientIdentifier phone email gender age bloodGroup allergies')
     .populate('departmentId', 'name code')
@@ -329,8 +365,8 @@ const updateQueueStatus = async ({ entryId, status, doctorId = null, req = null 
 
   await entry.save();
 
-  // If completed or skipped, clear doctor's current patient if matched
-  if (['completed', 'skipped', 'cancelled'].includes(status) && entry.doctorId) {
+  // If completed, skipped, cancelled, or waiting on lab review, clear doctor's current patient if matched
+  if (['completed', 'skipped', 'cancelled', 'pending_lab_review'].includes(status) && entry.doctorId) {
     await Doctor.findByIdAndUpdate(entry.doctorId, {
       currentPatientId: null,
       currentQueueEntryId: null,
@@ -371,6 +407,44 @@ const updateQueueStatus = async ({ entryId, status, doctorId = null, req = null 
   return populated;
 };
 
+/**
+ * Override triage priority on an existing queue entry and recalculate downstream wait times
+ */
+const overrideQueuePriority = async ({ entryId, priority, req = null }) => {
+  const entry = await QueueEntry.findById(entryId);
+  if (!entry) {
+    throw new Error('Queue entry not found');
+  }
+
+  const normalizedPriority = normalizePriority(priority);
+  entry.priority = normalizedPriority;
+  entry.priorityWeight = getPriorityWeight(normalizedPriority);
+  await entry.save();
+
+  const populated = await QueueEntry.findById(entry._id)
+    .populate('patientId', 'fullName patientIdentifier phone email gender age')
+    .populate('departmentId', 'name code')
+    .populate({
+      path: 'doctorId',
+      populate: { path: 'userId', select: 'name' },
+    });
+
+  await recalculateQueue(entry.clinicId, entry.departmentId, entry.queueDate);
+
+  logAudit({
+    clinicId: entry.clinicId,
+    userId: req?.user?.id,
+    userRole: req?.user?.role || 'receptionist',
+    action: 'QUEUE_PRIORITY_OVERRIDE',
+    resourceType: 'QueueEntry',
+    resourceId: entry._id.toString(),
+    details: { priority: normalizedPriority, tokenNumber: entry.tokenNumber },
+    req,
+  });
+
+  return populated;
+};
+
 module.exports = {
   getTodayDateString,
   generateTokenNumber,
@@ -378,4 +452,7 @@ module.exports = {
   addToQueue,
   callNextPatient,
   updateQueueStatus,
+  overrideQueuePriority,
+  getPriorityWeight,
+  normalizePriority,
 };

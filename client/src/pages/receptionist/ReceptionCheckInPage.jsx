@@ -9,6 +9,7 @@ export const ReceptionCheckInPage = () => {
   const [appointments, setAppointments] = useState([]);
   const [loading, setLoading] = useState(true);
   const [checkInSuccess, setCheckInSuccess] = useState(null);
+  const [triageSeverity, setTriageSeverity] = useState('normal');
 
   const fetchAppointments = async () => {
     try {
@@ -30,7 +31,9 @@ export const ReceptionCheckInPage = () => {
 
   const handleCheckIn = async (appointmentId) => {
     try {
-      const res = await apiClient.post(`/appointments/${appointmentId}/check-in`);
+      const res = await apiClient.post(`/appointments/${appointmentId}/check-in`, {
+        priority: triageSeverity,
+      });
       if (res.success) {
         setCheckInSuccess(`Checked in: Token ${res.data.queueEntry.tokenNumber} assigned!`);
         fetchAppointments();
@@ -68,9 +71,31 @@ export const ReceptionCheckInPage = () => {
               Confirm patient arrival and dispatch queue token automatically
             </p>
           </div>
-          <Button variant="outline" size="sm" icon={RefreshCw} onClick={fetchAppointments}>
-            Refresh
-          </Button>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '0.75rem' }}>
+            <label style={{ fontSize: '0.75rem', color: '#94A3B8', fontWeight: 600 }}>
+              Triage Severity:
+            </label>
+            <select
+              value={triageSeverity}
+              onChange={(e) => setTriageSeverity(e.target.value)}
+              style={{
+                padding: '0.375rem 0.625rem',
+                backgroundColor: '#171B29',
+                border: '1px solid #1E2538',
+                borderRadius: '8px',
+                color: triageSeverity === 'emergency' ? '#F87171' : triageSeverity === 'urgent' ? '#FBBF24' : '#FFFFFF',
+                fontSize: '0.8125rem',
+                fontWeight: 600,
+              }}
+            >
+              <option value="normal">Routine</option>
+              <option value="urgent">Urgent</option>
+              <option value="emergency">Emergency</option>
+            </select>
+            <Button variant="outline" size="sm" icon={RefreshCw} onClick={fetchAppointments}>
+              Refresh
+            </Button>
+          </div>
         </div>
 
         <div className="table-responsive">

@@ -24,7 +24,9 @@ import { ForgotPasswordPage } from '../pages/auth/ForgotPasswordPage';
 
 // Public Realtime TV Display & Mobile Tracker
 import { WaitingRoomTvPage } from '../pages/public/WaitingRoomTvPage';
+import { KioskCheckInPage } from '../pages/public/KioskCheckInPage';
 import { PatientTrackerPage } from '../pages/patient/PatientTrackerPage';
+import { BillingPage } from '../pages/billing/BillingPage';
 
 // Receptionist Pages
 import { ReceptionOverviewPage } from '../pages/receptionist/ReceptionOverviewPage';
@@ -107,6 +109,7 @@ export const router = createBrowserRouter([
 
   // Public Guest & Waiting Room Display Endpoints
   { path: '/display/:clinicId/:departmentId', element: <WaitingRoomTvPage /> },
+  { path: '/kiosk/checkin', element: <KioskCheckInPage /> },
   { path: '/track/:trackingToken', element: <PatientTrackerPage /> },
 
   // Patient Portal Authenticated Routes
@@ -122,6 +125,7 @@ export const router = createBrowserRouter([
       { path: 'appointments', element: <PatientAppointmentsPage /> },
       { path: 'appointments/book', element: <PatientBookingWizardPage /> },
       { path: 'reports', element: <PatientReportsPage /> },
+      { path: 'billing', element: <BillingPage /> },
       { path: 'profile', element: <PatientProfilePage /> },
     ],
   },
@@ -146,6 +150,7 @@ export const router = createBrowserRouter([
       { path: 'admin/diagnostics', element: <LabOrdersPage /> },
       { path: 'admin/reports', element: <LabReportsPage /> },
       { path: 'admin/analytics', element: <AdminAnalyticsPage /> },
+      { path: 'admin/billing', element: <BillingPage /> },
       { path: 'admin/audit-logs', element: <AdminAuditLogsPage /> },
       { path: 'admin/settings', element: <AdminSettingsPage /> },
 
@@ -156,6 +161,7 @@ export const router = createBrowserRouter([
       { path: 'reception/patients', element: <ReceptionPatientsPage /> },
       { path: 'reception/appointments', element: <ReceptionAppointmentsPage /> },
       { path: 'reception/check-in', element: <ReceptionCheckInPage /> },
+      { path: 'reception/billing', element: <BillingPage /> },
 
       // Doctor
       { path: 'doctor', element: <DoctorConsolePage /> },

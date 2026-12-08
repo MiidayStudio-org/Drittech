@@ -14,5 +14,6 @@ router.post('/', consultationController.startConsultation);
 router.get('/:id', consultationController.getConsultationById);
 router.patch('/:id', consultationController.updateDraft);
 router.post('/:id/complete', consultationController.complete);
+router.post('/:id/route-lab', consultationController.routeToLab);
 
 module.exports = router;

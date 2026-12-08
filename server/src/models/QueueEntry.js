@@ -54,19 +54,34 @@ const queueEntrySchema = new mongoose.Schema(
     },
     status: {
       type: String,
-      enum: ['waiting', 'called', 'in_consultation', 'completed', 'skipped', 'cancelled'],
+      enum: ['waiting', 'called', 'in_consultation', 'pending_lab_review', 'completed', 'skipped', 'cancelled'],
       default: 'waiting',
       index: true,
     },
     priority: {
       type: String,
-      enum: ['normal', 'urgent', 'senior_child', 'emergency'],
+      enum: ['normal', 'urgent', 'senior_child', 'emergency', 'priority_review'],
       default: 'normal',
+    },
+    priorityWeight: {
+      type: Number,
+      default: 1,
+      index: true,
     },
     entryType: {
       type: String,
-      enum: ['walk_in', 'appointment'],
+      enum: ['walk_in', 'appointment', 'lab_transfer'],
       default: 'walk_in',
+    },
+    parentQueueEntryId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'QueueEntry',
+      default: null,
+    },
+    consultationId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: 'Consultation',
+      default: null,
     },
     checkInTime: {
       type: Date,

@@ -44,6 +44,7 @@ export const Sidebar = ({ isCollapsed, onToggleCollapse }) => {
         { label: 'Departments', to: '/app/admin/departments', icon: FolderKanban },
         { label: 'Lab Orders', to: '/app/admin/diagnostics', icon: FlaskConical },
         { label: 'Medical Reports', to: '/app/admin/reports', icon: FileText },
+        { label: 'Billing & GST', to: '/app/admin/billing', icon: FileCheck2 },
         { label: 'Flow Analytics', to: '/app/admin/analytics', icon: BarChart3 },
         { label: 'Audit Logs', to: '/app/admin/audit-logs', icon: ShieldCheck },
         { label: 'Clinic Settings', to: '/app/admin/settings', icon: Settings },
@@ -55,6 +56,7 @@ export const Sidebar = ({ isCollapsed, onToggleCollapse }) => {
         { label: 'Live Queue Manager', to: '/app/reception/queue', icon: Layers },
         { label: 'Appointments Desk', to: '/app/reception/appointments', icon: Calendar },
         { label: 'Check-in Desk', to: '/app/reception/check-in', icon: UserCheck },
+        { label: 'Billing & GST', to: '/app/reception/billing', icon: FileCheck2 },
         { label: 'Register Patient', to: '/app/reception/register-patient', icon: Users },
         { label: 'Patients Directory', to: '/app/reception/patients', icon: Users },
       ];
@@ -80,6 +82,7 @@ export const Sidebar = ({ isCollapsed, onToggleCollapse }) => {
       { label: 'My Health Home', to: '/patient', icon: LayoutDashboard, end: true },
       { label: 'Appointments', to: '/patient/appointments', icon: Calendar },
       { label: 'Diagnostic Reports', to: '/patient/reports', icon: FileText },
+      { label: 'Billing & Invoices', to: '/patient/billing', icon: FileCheck2 },
       { label: 'Profile & Settings', to: '/patient/profile', icon: Settings },
     ];
   };
